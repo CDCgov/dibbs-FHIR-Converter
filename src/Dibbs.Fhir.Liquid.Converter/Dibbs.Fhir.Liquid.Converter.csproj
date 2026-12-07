@@ -14,7 +14,7 @@
     <PackageReference Include="Fluid.Core" Version="2.41.2" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Physical" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.15" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" NoWarn="NU1605" />
     <PackageReference Include="NJsonSchema" Version="11.6.2" />
     <PackageReference Include="xunit.abstractions" Version="2.0.3" />

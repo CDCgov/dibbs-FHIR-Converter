@@ -13,16 +13,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DOTNET_VERSION: 11.0.x
+
 jobs:
   unit-test-dotnet-fhir-converter-api:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4.4.0
+        uses: actions/checkout@v7
       - name: Setup dotnet
-        uses: actions/setup-dotnet@v3.4.2
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: ${{env.DOTNET_VERSION}}
       - name: Run tests
         run: dotnet test src/Dibbs.FhirConverterApi.UnitTests
 
@@ -30,11 +33,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4.4.0
+        uses: actions/checkout@v7
       - name: Setup dotnet
-        uses: actions/setup-dotnet@v3.4.2
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: ${{env.DOTNET_VERSION}}
       - name: Run tests
         run: dotnet test src/Dibbs.FhirConverterApi.FunctionalTests
 
@@ -42,11 +45,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4.4.0
+        uses: actions/checkout@v7
       - name: Setup dotnet
-        uses: actions/setup-dotnet@v3.4.2
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: ${{env.DOTNET_VERSION}}
       - name: Run tests
         run: dotnet test --filter FullyQualifiedName~Converter.UnitTests
 
@@ -54,11 +57,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4.4.0
+        uses: actions/checkout@v7
       - name: Setup dotnet
-        uses: actions/setup-dotnet@v3.4.2
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: ${{env.DOTNET_VERSION}}
       - name: Run tests
         run: dotnet test --filter FullyQualifiedName~Converter.FunctionalTests --logger "console;verbosity=detailed"
         env:
@@ -68,11 +71,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4.4.0
+        uses: actions/checkout@v7
       - name: Setup dotnet
-        uses: actions/setup-dotnet@v3.4.2
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: ${{env.DOTNET_VERSION}}
       - name: Run tests
         run: dotnet test --filter FullyQualifiedName~Converter.FunctionalTests.ConvertDataTemplateDirectoryProviderFunctionalTests.GivenEcrDocument_WhenConverting_ExpectedFhirResourceShouldBeValid --logger "console;verbosity=detailed"
         env:

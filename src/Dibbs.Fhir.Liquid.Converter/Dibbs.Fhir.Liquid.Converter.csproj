@@ -13,10 +13,10 @@
     <PackageReference Include="Ensure.That" Version="10.1.0" />
     <PackageReference Include="Fluid.Core" Version="3.0.1" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Physical" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" NoWarn="NU1605" />
-    <PackageReference Include="NJsonSchema" Version="11.6.1" />
+    <PackageReference Include="NJsonSchema" Version="11.6.2" />
     <PackageReference Include="xunit.abstractions" Version="2.0.3" />
   </ItemGroup>
 

@@ -17,7 +17,8 @@
         "extension": [
             {
                 "url": "http://hl7.org/fhir/StructureDefinition/practitioner-animalSpecies",
-                "valueCodeableConcept": { {% include 'DataType/CodeableConcept', CodeableConcept: animalCode %} }
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                "valueCodeableConcept": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: animalCode %} }
             },
         ]
     },

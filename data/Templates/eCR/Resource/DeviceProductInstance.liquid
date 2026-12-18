@@ -5,11 +5,12 @@
         "id":"{{ID}}",
         "identifier":
   		[
-            {% assign ids = deviceEntry.id | to_array -%}
-            {% for i in ids -%}
-                {% include 'DataType/Identifier', Identifier: i -%}
+            {% assign resourceDeviceProductInstance_ids = deviceEntry.id | to_array -%}
+            {% for i in resourceDeviceProductInstance_ids -%}
+                {% include 'DataType/Identifier' with i as Identifier -%}
             {% endfor -%}
         ],
-		"type": { {% include 'DataType/CodeableConcept', CodeableConcept: deviceEntry.playingDevice.code -%} },
+		{% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+		"type": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: deviceEntry.playingDevice.code -%} },
     },
 },

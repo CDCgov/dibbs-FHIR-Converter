@@ -1,18 +1,18 @@
 "code": "{{- Coding.code | strip -}}",
-{%- capture codeSystemName -%}
+{%- capture dataTypeCoding_codeSystemName -%}
   {%- include 'ValueSet/SystemReference', code: Coding.codeSystem -%}
 {%- endcapture -%}
-{%- assign codeSystemName = codeSystemName | strip -%}
-"system": "{{- codeSystemName | prepend_id -}}",
-{%- assign display = nil -%}
-{%- if codeSystemName contains "loinc" -%}
-  {%- assign display = Coding.code | get_loinc_name -%}
-{%- elsif codeSystemName contains "snomed" -%}
-  {%- assign display = Coding.code | get_snomed_name -%}
-{%- elsif codeSystemName contains "rxnorm" -%}
-  {%- assign display = Coding.code | get_rxnorm_name -%}
+{%- assign dataTypeCoding_codeSystemName = dataTypeCoding_codeSystemName | strip -%}
+"system": "{{- dataTypeCoding_codeSystemName | prepend_id -}}",
+{%- assign dataTypeCoding_display = nil -%}
+{%- if dataTypeCoding_codeSystemName contains "loinc" -%}
+  {%- assign dataTypeCoding_display = Coding.code | get_loinc_name -%}
+{%- elsif dataTypeCoding_codeSystemName contains "snomed" -%}
+  {%- assign dataTypeCoding_display = Coding.code | get_snomed_name -%}
+{%- elsif dataTypeCoding_codeSystemName contains "rxnorm" -%}
+  {%- assign dataTypeCoding_display = Coding.code | get_rxnorm_name -%}
 {%- endif -%}
-{%- if Coding.displayName and display == nil -%}
-  {%- assign display = Coding.displayName | clean_string_from_tabs | strip -%}
+{%- if Coding.displayName and dataTypeCoding_display == nil -%}
+  {%- assign dataTypeCoding_display = Coding.displayName | clean_string_from_tabs | strip -%}
 {%- endif -%}
-"display": "{{display}}",
+"display": "{{dataTypeCoding_display}}",

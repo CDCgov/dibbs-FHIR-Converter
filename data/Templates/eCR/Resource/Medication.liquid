@@ -3,7 +3,8 @@
     "resource":{
         "resourceType": "Medication",
         "id":"{{ ID }}",
-        "code": { {% include 'DataType/CodeableConcept', CodeableConcept: medication.code -%} },
+        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+        "code": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: medication.code -%} },
         {% if medicationStatus %}
             "status": "{{ medicationStatus | downcase | get_property: 'ValueSet/MedicationStatus' }}",
         {% endif %}

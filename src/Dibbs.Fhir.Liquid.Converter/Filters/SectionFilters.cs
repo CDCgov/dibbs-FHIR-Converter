@@ -52,11 +52,11 @@ namespace Dibbs.Fhir.Liquid.Converter
                     return FluidValue.Create(result, context.Options);
                 }
 
-                var templateIdContent = arguments.At(0).ToStringValue();
+                var templateIdContent = arguments.At(0).ToStringValue(context);
                 var templateIds = templateIdContent.Split("|", StringSplitOptions.RemoveEmptyEntries);
                 foreach (var templateId in templateIds)
                 {
-                    foreach (var component in components.Enumerate(context))
+                    await foreach (var component in components.EnumerateAsync(context))
                     {
                         if (component is DictionaryValue componentDict
                             && (await componentDict.GetValueAsync("section", context)) is DictionaryValue sectionDict)
@@ -64,7 +64,7 @@ namespace Dibbs.Fhir.Liquid.Converter
                             var templateIdSection = await sectionDict.GetValueAsync("templateId", context);
                             if (!templateIdSection.IsNil())
                             {
-                                var sectionJson = (await Fluid.Filters.MiscFilters.Json(templateIdSection, FilterArguments.Empty, context)).ToStringValue();
+                                var sectionJson = (await Fluid.Filters.MiscFilters.Json(templateIdSection, FilterArguments.Empty, context)).ToStringValue(context);
                                 if (sectionJson.Contains(templateId, StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     result[NormalizeSectionName(templateId)] = sectionDict;

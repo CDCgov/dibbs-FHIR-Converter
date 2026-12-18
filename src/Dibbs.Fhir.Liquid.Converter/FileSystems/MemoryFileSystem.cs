@@ -67,9 +67,9 @@ namespace Dibbs.Fhir.Liquid.Converter.FileSystems
         private string GetTemplatePath(TemplateContext context, string templateName)
         {
             // Get root template's parent path from context if available
-            var rootTemplateParentPath = context.GetValue(TemplateUtility.RootTemplateParentPathScope).ToStringValue();
+            var rootTemplateParentPath = context.GetValue(TemplateUtility.RootTemplateParentPathScope).ToStringValue(context);
 
-            var templatePath = context.GetValue(templateName).ToStringValue();
+            var templatePath = context.GetValue(templateName).ToStringValue(context);
 
             return TemplateUtility.GetFormattedTemplatePath(templatePath, rootTemplateParentPath);
         }

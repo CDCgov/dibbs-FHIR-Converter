@@ -35,7 +35,7 @@ namespace Dibbs.Fhir.Liquid.Converter
             {
                 NilValue => ArrayValue.Empty,
                 ArrayValue enumerableObject => enumerableObject,
-                _ => new ArrayValue([input])
+                _ => ArrayValue.Create([input]),
             };
         }
 
@@ -53,9 +53,9 @@ namespace Dibbs.Fhir.Liquid.Converter
             FilterArguments arguments,
             TemplateContext context)
         {
-            var templateName = arguments.At(0).ToStringValue();
-            var variableName = arguments.At(1).ToStringValue();
-            var collectionVarName = arguments.At(2).ToStringValue();
+            var templateName = arguments.At(0).ToStringValue(context);
+            var variableName = arguments.At(1).ToStringValue(context);
+            var collectionVarName = arguments.At(2).ToStringValue(context);
             var template = GetTemplate(context, templateName);
             var sb = new StringBuilder();
 
@@ -64,7 +64,7 @@ namespace Dibbs.Fhir.Liquid.Converter
                 return StringValue.Empty;
             }
 
-            foreach (var entry in inputArray.Enumerate(context))
+            foreach (var entry in inputArray.Values)
             {
                 context.SetValue(variableName, entry);
                 if (!string.IsNullOrWhiteSpace(collectionVarName))
@@ -150,7 +150,7 @@ namespace Dibbs.Fhir.Liquid.Converter
                 .Where(v =>
                     {
                         var value = v.Result;
-                        return !value.IsNil() && (thisTargetProperty.IsNil() || value.ToStringValue() == thisTargetProperty.ToStringValue());
+                        return !value.IsNil() && (thisTargetProperty.IsNil() || value.ToStringValue(context) == thisTargetProperty.ToStringValue(context));
                     })
                 .ToList();
 
@@ -172,7 +172,7 @@ namespace Dibbs.Fhir.Liquid.Converter
             {
                 if (item.Result is ArrayValue list)
                 {
-                    nextEntries.AddRange(list.Enumerate(context));
+                    nextEntries.AddRange(list.Values);
                 }
                 else
                 {
@@ -200,17 +200,17 @@ namespace Dibbs.Fhir.Liquid.Converter
             }
 
             var castedInput = input as ArrayValue;
-            var inputEnumerable = castedInput.Enumerate(context);
-            var filteredInput = inputEnumerable.Where(entry => HasMatchingPropertyRecursive(new List<FluidValue>() { entry }, arguments.At(0).ToStringValue(), context, arguments.At(1)));
+            var inputEnumerable = castedInput.Values;
+            var filteredInput = inputEnumerable.Where(entry => HasMatchingPropertyRecursive(new List<FluidValue>() { entry }, arguments.At(0).ToStringValue(context), context, arguments.At(1)));
 
-            return new ArrayValue(filteredInput.ToList());
+            return ArrayValue.Create(filteredInput.ToList());
         }
 
         private static IFluidTemplate GetTemplate(TemplateContext context, string templateName)
         {
             // Using this rather than context.Options.FileProvider since TemplateFileSystem handles caching for us
-            var templateFileSystem = context.GetValue("file_system").ToObjectValue() as IFhirConverterTemplateFileSystem;
-            var template = templateFileSystem?.GetTemplate(templateName, context.GetValue(TemplateUtility.RootTemplateParentPathScope).ToStringValue());
+            var templateFileSystem = context.GetValue("file_system").ToObjectValue(context) as IFhirConverterTemplateFileSystem;
+            var template = templateFileSystem?.GetTemplate(templateName, context.GetValue(TemplateUtility.RootTemplateParentPathScope).ToStringValue(context));
 
             if (template == null)
             {

@@ -38,15 +38,15 @@ namespace Dibbs.Fhir.Liquid.Converter
                 throw new ArgumentNullException("Regex pattern argument cannot be null");
             }
 
-            var inputString = input.ToStringValue();
+            var inputString = input.ToStringValue(context);
             if (string.IsNullOrEmpty(inputString))
             {
                 return ArrayValue.Empty;
             }
 
-            var regex = new Regex(arguments.At(0).ToStringValue());
-            var matches = regex.Match(inputString).Captures.Select(capture => new StringValue(capture.Value)).ToList();
-            return new ArrayValue(matches);
+            var regex = new Regex(arguments.At(0).ToStringValue(context));
+            var matches = regex.Match(inputString).Captures.Select(capture => StringValue.Create(capture.Value)).ToList();
+            return ArrayValue.Create(matches);
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         ///     Returns nil if the first argument is nil.</returns>
         public static ValueTask<FluidValue> Prepend(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            if (input.IsNil() || string.IsNullOrEmpty(input.ToStringValue()))
+            if (input.IsNil() || string.IsNullOrEmpty(input.ToStringValue(context)))
             {
                 return NilValue.Instance;
             }
@@ -102,7 +102,7 @@ namespace Dibbs.Fhir.Liquid.Converter
             }
 
             var json = await Fluid.Filters.MiscFilters.Json(input, arguments, context);
-            return StringValue.Create(json.ToStringValue(), encode: false);
+            return StringValue.Create(json.ToStringValue(context), encode: false);
         }
 
         /// <summary>
@@ -114,7 +114,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>A gzip compressed version of the input string. Returns nil if input is nil or empty.</returns>
         public static ValueTask<FluidValue> Gzip(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var data = input.ToStringValue();
+            var data = input.ToStringValue(context);
             if (string.IsNullOrEmpty(data))
             {
                 return input;
@@ -141,7 +141,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         {
             XNamespace xhtmlNamespace = "http://www.w3.org/1999/xhtml";
             XDocument doc;
-            var xmlString = input.ToStringValue();
+            var xmlString = input.ToStringValue(context);
             try
             {
                 doc = XDocument.Parse(xmlString);
@@ -158,7 +158,7 @@ namespace Dibbs.Fhir.Liquid.Converter
 
             ConvertToNamespace(doc.Root, xhtmlNamespace);
 
-            return new StringValue(doc.ToString(SaveOptions.DisableFormatting));
+            return StringValue.Create(doc.ToString(SaveOptions.DisableFormatting));
         }
 
         /// <summary>
@@ -175,8 +175,8 @@ namespace Dibbs.Fhir.Liquid.Converter
                 throw new ArgumentException("RemoveRegex requires one argument.");
             }
 
-            string result = Regex.Replace(input.ToStringValue(), arguments.At(0).ToStringValue(), string.Empty);
-            return new StringValue(result);
+            string result = Regex.Replace(input.ToStringValue(context), arguments.At(0).ToStringValue(context), string.Empty);
+            return StringValue.Create(result);
         }
 
         private static void ConvertToNamespace(XElement element, XNamespace targetNamespace)

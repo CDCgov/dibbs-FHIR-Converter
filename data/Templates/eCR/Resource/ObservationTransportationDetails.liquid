@@ -5,9 +5,9 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = transitOrganizer.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservationTransportationDetails_ids = transitOrganizer.id | to_array -%}
+            {% for id in resourceObservationTransportationDetails_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "meta":
@@ -44,14 +44,15 @@
                 "{{ transitOrganizer.statusCode.code | get_property: 'ValueSet/ObservationStatus' }}",
             {% endif -%}
         {% include 'Utils/ValueHelper', value: transitOrganizer.code %}
-        {% include 'Utils/EffectiveTime', effectiveTime: transitOrganizer.effectiveTime %}
+        {% include 'Utils/EffectiveTime' with transitOrganizer.effectiveTime as effectiveTime %}
         "component":
         [
-            {% assign comps = transitOrganizer.component | to_array %}
-            {% for comp in comps %}
+            {% assign resourceObservationTransportationDetails_comps = transitOrganizer.component | to_array %}
+            {% for comp in resourceObservationTransportationDetails_comps %}
                 {% if comp.observation.value %}
                     {
-                        "code" : { {% include 'DataType/CodeableConcept', CodeableConcept: comp.observation.code %}},
+                        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                        "code" : { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: comp.observation.code %}},
                         {% include 'Utils/ValueHelper', value: comp.observation.value %}
                     },
                 {% endif %}

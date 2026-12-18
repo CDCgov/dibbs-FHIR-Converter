@@ -4,7 +4,7 @@
         {
           "url": "TribeName",
           "valueCoding":
-                    { {% include 'DataType/Coding', Coding: tribeAOb.code -%} },
+                    { {% include 'DataType/Coding' with tribeAOb.code as Coding -%} },
         },
         {% if tribeAOb.value -%}
           {

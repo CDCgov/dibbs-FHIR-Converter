@@ -10,10 +10,10 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = location.id | to_array -%}
-            {% if ids != empty -%}
-                {% for id in ids -%}
-                    {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceLocationHealthCareFacility_ids = location.id | to_array -%}
+            {% if resourceLocationHealthCareFacility_ids != empty -%}
+                {% for id in resourceLocationHealthCareFacility_ids -%}
+                    {% include 'DataType/Identifier' with id as Identifier -%}
                 {% endfor -%}
             {% else %}
                 {
@@ -45,21 +45,21 @@
                 {% assign addressLocation = nil %}
             {% endif %}
             {% if addressLocation.addr -%}
-                {% include 'DataType/Address', Address: addressLocation.addr -%}
+                {% include 'DataType/Address' with addressLocation.addr as Address -%}
             {% endif %}
             {% if addressLocation.addr.city._ == nil %}
                 "_city": {
                     "extension": [
-                        {%- assign nfCity = addressLocation.addr.city.nullFlavor | default: addressLocation.addr.nullFlavor | default: "unknown" -%}
-                        {%- include 'Extension/DataAbsentReason', nullFlavor: nfCity -%}
+                        {%- assign resourceLocationHealthCareFacility_nfCity = addressLocation.addr.city.nullFlavor | default: addressLocation.addr.nullFlavor | default: "unknown" -%}
+                        {%- include 'Extension/DataAbsentReason', nullFlavor: resourceLocationHealthCareFacility_nfCity -%}
                     ]
                 },
             {% endif %}
             {% if addressLocation.addr.state._ == nil %}
                 "_state": {
                     "extension": [
-                        {%- assign nfState = addressLocation.addr.state.nullFlavor | default: addressLocation.addr.nullFlavor | default: "unknown" -%}
-                        {%- include 'Extension/DataAbsentReason', nullFlavor: nfState -%}
+                        {%- assign resourceLocationHealthCareFacility_nfState = addressLocation.addr.state.nullFlavor | default: addressLocation.addr.nullFlavor | default: "unknown" -%}
+                        {%- include 'Extension/DataAbsentReason', nullFlavor: resourceLocationHealthCareFacility_nfState -%}
                     ]
                 },
             {% endif %}
@@ -67,21 +67,22 @@
 
         "telecom":
         [
-            {% assign telecoms = location.location.telecom | to_array -%}
-            {% if telecoms.first.value -%}
+            {% assign resourceLocationHealthCareFacility_telecoms = location.location.telecom | to_array -%}
+            {% if resourceLocationHealthCareFacility_telecoms.first.value -%}
             {% else -%}
-                {% assign telecoms = location.serviceProviderOrganization.telecom | to_array -%}
+                {% assign resourceLocationHealthCareFacility_telecoms = location.serviceProviderOrganization.telecom | to_array -%}
             {% endif -%}
-            {% for telecom in telecoms -%}
-            { {% include 'DataType/ContactPoint', ContactPoint: telecom -%} },
+            {% for telecom in resourceLocationHealthCareFacility_telecoms -%}
+            { {% include 'DataType/ContactPoint' with telecom as ContactPoint -%} },
             {% endfor -%}
         ],
 
         "type":
             [
-                {% assign codes = location.code | to_array -%}
-                {% for code in codes -%}
-                { {% include 'DataType/CodeableConcept', CodeableConcept: code, minCardinality: 1, nullFlavor: code.nullFlavor -%} },
+                {% assign resourceLocationHealthCareFacility_codes = location.code | to_array -%}
+                {% for code in resourceLocationHealthCareFacility_codes -%}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                { {% include 'DataType/CodeableConcept' with 1 as minCardinality, CodeableConcept: code, nullFlavor: code.nullFlavor -%} },
                 {% endfor -%}
             ],
     },

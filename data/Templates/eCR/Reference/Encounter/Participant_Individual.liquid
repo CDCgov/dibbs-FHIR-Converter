@@ -21,7 +21,7 @@
                 {% if time != nil -%}
                     "period":
                     {
-                        {% include 'DataType/Period', Period: time -%}
+                        {% include 'DataType/Period' with time as Period -%}
                     },
                 {% endif -%}
                 "individual":

@@ -1,5 +1,5 @@
-{% assign components = obs.component |  to_array %}
-{% for component in components %}
+{% assign extensionDeterminationOfReportability_components = obs.component |  to_array %}
+{% for component in extensionDeterminationOfReportability_components %}
     {% comment %} Determination of Reportability (required) {% endcomment %}
      {% if component.observation and component.observation.templateId.root == '2.16.840.1.113883.10.20.15.2.3.19' %}
         {% assign determinationOfReportabilityVal = component.observation.value %}
@@ -7,13 +7,14 @@
             "url": "http://hl7.org/fhir/us/ecr/StructureDefinition/us-ph-determination-of-reportability-extension",
             "valueCodeableConcept":
             {
-                {% include 'DataType/CodeableConcept', CodeableConcept: determinationOfReportabilityVal -%}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: determinationOfReportabilityVal -%}
             },
         },
      {% endif %}
     
-    {% assign entryRelationships = component.observation.entryRelationship | to_array %}
-    {% for entry in entryRelationships %}
+    {% assign extensionDeterminationOfReportability_entryRelationships = component.observation.entryRelationship | to_array %}
+    {% for entry in extensionDeterminationOfReportability_entryRelationships %}
         {% if entry.observation.code.code == "RR3" and entry.observation.value %}
             {% comment %} Determination of Reportability Reportability Rule {% endcomment %}
             {

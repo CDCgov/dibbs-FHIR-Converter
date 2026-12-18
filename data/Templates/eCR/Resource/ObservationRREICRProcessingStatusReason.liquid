@@ -13,9 +13,9 @@
 
         "identifier":
         [
-            {% assign ids = ob.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservationRREICRProcessingStatusReason_ids = ob.id | to_array -%}
+            {% for id in resourceObservationRREICRProcessingStatusReason_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status":"final",
@@ -31,18 +31,20 @@
             ],
         },
         "valueCodeableConcept": {
-            {% include 'DataType/CodeableConcept', CodeableConcept: ob.value -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: ob.value -%}
         },
         "component":
         [
-            {% assign obEntryRelats = ob.entryRelationship | to_array -%}
-            {% for obEntryRelat in obEntryRelats -%}
+            {% assign resourceObservationRREICRProcessingStatusReason_obEntryRelats = ob.entryRelationship | to_array -%}
+            {% for obEntryRelat in resourceObservationRREICRProcessingStatusReason_obEntryRelats -%}
                 {% if obEntryRelat.observation and obEntryRelat.observation.templateId.root == "2.16.840.1.113883.10.20.15.2.3.32" -%}
                     {% comment %} eICR Processing Status Reason Details {% endcomment %}
                     {
                         "code":
                         {
-                            {% include "DataType/CodeableConcept", CodeableConcept: obEntryRelat.observation.code -%}
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            {% include "DataType/CodeableConcept" with minCardinality as minCardinality, CodeableConcept: obEntryRelat.observation.code -%}
                         },
                         {% include 'Utils/ValueHelper', value: obEntryRelat.observation.value -%}
                     },

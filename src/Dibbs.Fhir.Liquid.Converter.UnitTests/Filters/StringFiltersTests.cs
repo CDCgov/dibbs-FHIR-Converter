@@ -26,12 +26,12 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         public void MatchTest()
         {
             var context = new TemplateContext();
-            Assert.Empty(Filters.Match(StringValue.Create(string.Empty), new FilterArguments(StringValue.Create("[0-9]")), context).Result.ToStringValue());
-            Assert.Empty(Filters.Match(NilValue.Instance, new FilterArguments(StringValue.Create("[0-9]")), context).Result.ToStringValue());
-            Assert.Single(Filters.Match(StringValue.Create("foo1"), new FilterArguments(StringValue.Create("[0-9]")), context).Result.ToStringValue());
+            Assert.Empty(Filters.Match(StringValue.Create(string.Empty), new FilterArguments(StringValue.Create("[0-9]")), context).Result.ToStringValue(context));
+            Assert.Empty(Filters.Match(NilValue.Instance, new FilterArguments(StringValue.Create("[0-9]")), context).Result.ToStringValue(context));
+            Assert.Single(Filters.Match(StringValue.Create("foo1"), new FilterArguments(StringValue.Create("[0-9]")), context).Result.ToStringValue(context));
 
-            Assert.Throws<ArgumentNullException>(() => Filters.Match(StringValue.Create("foo1"), new FilterArguments(NilValue.Instance), context).Result.ToStringValue());
-            Assert.ThrowsAny<ArgumentException>(() => Filters.Match(StringValue.Create("foo1"), new FilterArguments(StringValue.Create("[a-z")), context).Result.ToStringValue());
+            Assert.Throws<ArgumentNullException>(() => Filters.Match(StringValue.Create("foo1"), new FilterArguments(NilValue.Instance), context).Result.ToStringValue(context));
+            Assert.ThrowsAny<ArgumentException>(() => Filters.Match(StringValue.Create("foo1"), new FilterArguments(StringValue.Create("[a-z")), context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -41,7 +41,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             Assert.Equal(Filters.ToJsonString(NilValue.Instance, FilterArguments.Empty, context).Result, NilValue.Instance);
             Assert.Equal(
                 @"[""a"",""b""]",
-                Filters.ToJsonString(ArrayValue.Create(new List<string>() { "a", "b" }, new TemplateOptions()), FilterArguments.Empty, context).Result.ToStringValue());
+                Filters.ToJsonString(FluidValue.Create(new List<string>() { "a", "b" }, context.Options), FilterArguments.Empty, context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -57,8 +57,8 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                 "H4sIAAAAAAAAEyvNS87PLShKLS5OTQEA3a5CsQwAAAA=",
                 "H4sIAAAAAAAAAyvNS87PLShKLS5OTQEA3a5CsQwAAAA=",
             };
-            Assert.Contains(actual.Result.ToStringValue(), expected);
-            Assert.Equal(string.Empty, Filters.Gzip(StringValue.Create(string.Empty), FilterArguments.Empty, context).Result.ToStringValue());
+            Assert.Contains(actual.Result.ToStringValue(context), expected);
+            Assert.Equal(string.Empty, Filters.Gzip(StringValue.Create(string.Empty), FilterArguments.Empty, context).Result.ToStringValue(context));
 
             Assert.Equal(NilValue.Instance, Filters.Gzip(NilValue.Instance, FilterArguments.Empty, context));
         }
@@ -70,7 +70,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             {
                 var testString = "<div xmlns=\"http://www.w3.org/1999/xhtml\">Content</div>";
                 var context = new TemplateContext();
-                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue();
+                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue(context);
 
                 Assert.Equal(testString, result);
             }
@@ -81,7 +81,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                 var testString = "<table>Content</table><div>More stuff</div>";
                 var expected = $"<div xmlns=\"http://www.w3.org/1999/xhtml\">{testString}</div>";
                 var context = new TemplateContext();
-                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue();
+                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue(context);
 
                 Assert.Equal(expected, result);
             }
@@ -92,7 +92,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                 var testString = "<div xmlns=\"http://www.w3.org/1999/xhtml\"><paragraph>Content</paragraph></div>";
                 var expected = "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Content</p></div>";
                 var context = new TemplateContext();
-                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue();
+                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue(context);
 
                 Assert.Equal(expected, result);
             }
@@ -103,7 +103,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                 var testString = "<paragraph>Content</paragraph>";
                 var expected = "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Content</p></div>";
                 var context = new TemplateContext();
-                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue();
+                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue(context);
 
                 Assert.Equal(expected, result);
             }
@@ -114,7 +114,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                 var testString = "<p xmlns=\"urn:hl7-org:v3\">Content</p>";
                 var expected = "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Content</p></div>";
                 var context = new TemplateContext();
-                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue();
+                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue(context);
 
                 Assert.Equal(expected, result);
             }
@@ -125,7 +125,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                 var testString = "<p ID=\"1234\">Content</p>";
                 var expected = $"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p id=\"1234\">Content</p></div>";
                 var context = new TemplateContext();
-                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue();
+                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue(context);
 
                 Assert.Equal(expected, result);
             }
@@ -136,7 +136,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                 var testString = "<p TEST=\"test\">Content</p>";
                 var expected = $"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Content</p></div>";
                 var context = new TemplateContext();
-                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue();
+                var result = Filters.ToXhtml(StringValue.Create(testString), FilterArguments.Empty, context).Result.ToStringValue(context);
 
                 Assert.Equal(expected, result);
             }

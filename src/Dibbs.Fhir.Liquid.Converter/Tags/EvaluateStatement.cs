@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 using Dibbs.Fhir.Liquid.Converter.Exceptions;
@@ -29,12 +28,12 @@ namespace Dibbs.Fhir.Liquid.Converter.Tags
         }
 
         public override async ValueTask<Completion> WriteToAsync(
-            TextWriter writer,
+            IFluidOutput output,
             TextEncoder encoder,
             TemplateContext context)
         {
-            var templateFileSystem = context.GetValue("file_system").ToObjectValue() as IFhirConverterTemplateFileSystem;
-            var template = templateFileSystem?.GetTemplate(_templateName, context.GetValue(TemplateUtility.RootTemplateParentPathScope).ToStringValue());
+            var templateFileSystem = context.GetValue("file_system").ToObjectValue(context) as IFhirConverterTemplateFileSystem;
+            var template = templateFileSystem?.GetTemplate(_templateName, context.GetValue(TemplateUtility.RootTemplateParentPathScope).ToStringValue(context));
 
             if (template == null)
             {
@@ -47,10 +46,7 @@ namespace Dibbs.Fhir.Liquid.Converter.Tags
                 context.SetValue(attr.Key, value);
             }
 
-            using var sw = new StringWriter();
-            await template.RenderAsync(sw, encoder, context);
-
-            var content = sw.ToString().Trim();
+            var content = (await template.RenderAsync(context, encoder, isolateContext: false)).Trim();
             context.SetValue(_target, content.Length == 0 ? NilValue.Instance : StringValue.Create(content, encode: false));
 
             return Completion.Normal;

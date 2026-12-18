@@ -25,20 +25,23 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             const string templateIdContent = "2.16.840.1.113883.10.20.22.2.10";
             var context = new TemplateContext();
 
-            // Empty data
-            Assert.Equal(0, (await Filters.GetFirstCcdaSectionsByTemplateId(ObjectValue.Create(new object(), new TemplateOptions()), new FilterArguments(StringValue.Create(templateIdContent)), context) as DictionaryValue).Enumerate(context).Count());
+            var input = FluidValue.Create(TestData, context.Options);
+            var emptyInput = ObjectValue.Create(new object());
+            var arguments = new FilterArguments(StringValue.Create(templateIdContent));
 
-            // Empty template id content
-            Assert.Equal(0, (await Filters.GetFirstCcdaSectionsByTemplateId(DictionaryValue.Create(TestData, new TemplateOptions()), new FilterArguments(StringValue.Create(string.Empty)), context) as DictionaryValue).Enumerate(context).Count());
+            var noData = await Filters.GetFirstCcdaSectionsByTemplateId(emptyInput, arguments, context);
+            Assert.Equal(0, await Assert.IsType<DictionaryValue>(noData).EnumerateAsync(context).CountAsync());
 
-            // Valid data and template id content
-            var sections = await Filters.GetFirstCcdaSectionsByTemplateId(DictionaryValue.Create(TestData, new TemplateOptions()), new FilterArguments(StringValue.Create(templateIdContent)), context) as DictionaryValue;
-            Assert.Equal(1, sections.Enumerate(context).Count());
-            Assert.Equal(6, (await sections.GetValueAsync("2_16_840_1_113883_10_20_22_2_10", context) as DictionaryValue).Enumerate(context).Count());
+            var noId = await Filters.GetFirstCcdaSectionsByTemplateId(input, new FilterArguments(StringValue.Empty), context);
+            Assert.Equal(0, await Assert.IsType<DictionaryValue>(noId).EnumerateAsync(context).CountAsync());
 
-            // Null data or template id content
-            await Assert.ThrowsAsync<NullReferenceException>(async () => await Filters.GetFirstCcdaSectionsByTemplateId(NilValue.Instance, new FilterArguments(StringValue.Create(templateIdContent)), context));
-            await Assert.ThrowsAsync<NullReferenceException>(async () => await Filters.GetFirstCcdaSectionsByTemplateId(ObjectValue.Create(new object(), new TemplateOptions()), FilterArguments.Empty, context));
+            var sections = await Filters.GetFirstCcdaSectionsByTemplateId(input, arguments, context);
+            Assert.Equal(1, await Assert.IsType<DictionaryValue>(sections).EnumerateAsync(context).CountAsync());
+            var section = await sections.GetValueAsync("2_16_840_1_113883_10_20_22_2_10", context);
+            Assert.Equal(6, await Assert.IsType<DictionaryValue>(section).EnumerateAsync(context).CountAsync());
+
+            await Assert.ThrowsAsync<NullReferenceException>(async () => await Filters.GetFirstCcdaSectionsByTemplateId(NilValue.Instance, arguments, context));
+            await Assert.ThrowsAsync<NullReferenceException>(async () => await Filters.GetFirstCcdaSectionsByTemplateId(emptyInput, FilterArguments.Empty, context));
         }
 
         private static Dictionary<string, object> LoadTestData()

@@ -3,9 +3,9 @@
     {% comment %} Problem Observation {% endcomment %}
     {% if probRelTemplateIds.first.root == "2.16.840.1.113883.10.20.22.4.4" -%} 
         {% if probRelationship.observation.value.code and probRelationship.observation.value.value.code != "NA" -%}
-            {% assign conditionId = probRelationship.observation | to_json_string | generate_uuid -%}
-            {% include 'Resource/Condition', conditionEntry: probRelationship.observation, ID: conditionId, text: text, relatedEntries: relatedEntries -%}
-            {% include 'Reference/Condition/Subject', ID: conditionId, REF: fullPatientId -%}
+            {% assign entryProblemEntry_act_entryRelationship_conditionId = probRelationship.observation | to_json_string | generate_uuid -%}
+            {% include 'Resource/Condition', conditionEntry: probRelationship.observation, ID: entryProblemEntry_act_entryRelationship_conditionId, text: text, relatedEntries: relatedEntries -%}
+            {% include 'Reference/Condition/Subject', ID: entryProblemEntry_act_entryRelationship_conditionId, REF: fullPatientId -%}
         {% endif -%}
     {% endif %}
 {% endif %}

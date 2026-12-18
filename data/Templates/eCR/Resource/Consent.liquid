@@ -5,9 +5,9 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = consentEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceConsent_ids = consentEntry.id | to_array -%}
+            {% for id in resourceConsent_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status":"active",
@@ -23,14 +23,16 @@
         },
         "category":
         [
-            { {% include 'DataType/CodeableConcept', CodeableConcept: consentEntry.code -%} },
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: consentEntry.code -%} },
         ],
         "dateTime":"{{ consentEntry.component.observation.effectiveTime.low.value | format_as_date_time }}",
         "provision":
         {
             "code":
             [
-                { {% include 'DataType/CodeableConcept', CodeableConcept: consentEntry.component.observation.value -%} },
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: consentEntry.component.observation.value -%} },
             ]
         },
     },

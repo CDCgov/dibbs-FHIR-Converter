@@ -20,7 +20,7 @@ public class CustomFilterTests
             {
                 var loinc = "34565-2";
                 var context = new TemplateContext();
-                var actual = Filters.GetLoincName(StringValue.Create(loinc), FilterArguments.Empty, context).Result.ToStringValue();
+                var actual = Filters.GetLoincName(StringValue.Create(loinc), FilterArguments.Empty, context).Result.ToStringValue(context);
                 Assert.Equal("Vital signs, weight and height panel", actual);
             }
             [Fact]
@@ -45,7 +45,7 @@ public class CustomFilterTests
             {
                 var loinc = "94308-4 ";
                 var context = new TemplateContext();
-                var actual = Filters.GetLoincName(StringValue.Create(loinc), FilterArguments.Empty, context).Result.ToStringValue();
+                var actual = Filters.GetLoincName(StringValue.Create(loinc), FilterArguments.Empty, context).Result.ToStringValue(context);
                 Assert.Equal("SARS-CoV-2 (COVID-19) N gene NAA+probe CDC primer-probe set N2 Ql (Specimen)", actual);
             }
         }
@@ -56,7 +56,7 @@ public class CustomFilterTests
             {
                 var code = "100000000";
                 var context = new TemplateContext();
-                var actual = Filters.GetSnomedName(StringValue.Create(code), FilterArguments.Empty, context).Result.ToStringValue();
+                var actual = Filters.GetSnomedName(StringValue.Create(code), FilterArguments.Empty, context).Result.ToStringValue(context);
                 Assert.Equal("BITTER-3", actual);
             }
         }
@@ -68,7 +68,7 @@ public class CustomFilterTests
             {
                 var rxnorm = "1044916";
                 var context = new TemplateContext();
-                var actual = Filters.GetRxnormName(StringValue.Create(rxnorm), FilterArguments.Empty, context).Result.ToStringValue();
+                var actual = Filters.GetRxnormName(StringValue.Create(rxnorm), FilterArguments.Empty, context).Result.ToStringValue(context);
                 Assert.Equal("VioNex", actual);
             }
 
@@ -97,7 +97,7 @@ public class CustomFilterTests
         TemplateContext context = new TemplateContext();
         var innerXml = "<paragraph style=\"bold\">hello</paragraph>";
         var fragment = $"<content ID=\"hi\">{innerXml}</content><content ID=\"bye\">bye</content>";
-        var actual = Filters.FindInnerTextById(StringValue.Create(fragment), new FilterArguments(StringValue.Create("hi")), context).Result.ToStringValue();
+        var actual = Filters.FindInnerTextById(StringValue.Create(fragment), new FilterArguments(StringValue.Create("hi")), context).Result.ToStringValue(context);
         Assert.Equal(innerXml, actual);
     }
 
@@ -107,7 +107,7 @@ public class CustomFilterTests
         TemplateContext context = new TemplateContext();
         var innerXml = "<paragraph style=\"bold\">hello</paragraph>";
         var fragment = $"<content ID=\"outer\"><content ID=\"inner\">{innerXml}</content></content>";
-        var actual = Filters.FindInnerTextById(StringValue.Create(fragment), new FilterArguments(StringValue.Create("inner")), context).Result.ToStringValue();
+        var actual = Filters.FindInnerTextById(StringValue.Create(fragment), new FilterArguments(StringValue.Create("inner")), context).Result.ToStringValue(context);
         Assert.Equal(innerXml, actual);
     }
 
@@ -116,7 +116,7 @@ public class CustomFilterTests
     {
         TemplateContext context = new TemplateContext();
         var fragment = "<content ID=\"hi\">first</content><content ID=\"hi\">second</content>";
-        var actual = Filters.FindInnerTextById(StringValue.Create(fragment), new FilterArguments(StringValue.Create("hi")), context).Result.ToStringValue();
+        var actual = Filters.FindInnerTextById(StringValue.Create(fragment), new FilterArguments(StringValue.Create("hi")), context).Result.ToStringValue(context);
         Assert.Equal("first", actual);
     }
 
@@ -128,7 +128,7 @@ public class CustomFilterTests
         var secondFragment = "<content ID=\"hi\">second</content>";
 
         Filters.FindInnerTextById(StringValue.Create(firstFragment), new FilterArguments(StringValue.Create("hi")), context);
-        var actual = Filters.FindInnerTextById(StringValue.Create(secondFragment), new FilterArguments(StringValue.Create("hi")), context).Result.ToStringValue();
+        var actual = Filters.FindInnerTextById(StringValue.Create(secondFragment), new FilterArguments(StringValue.Create("hi")), context).Result.ToStringValue(context);
 
         Assert.Equal("second", actual);
     }
@@ -154,7 +154,7 @@ public class CustomFilterTests
     [Fact]
     public async Task FindObjectByIdRecursive_ValidId_ReturnsObject()
     {
-        var options = new TemplateOptions();
+        var options = TemplateOptions.Default;
         var text1 = new List<object>()
         {
                 "Correct return value",

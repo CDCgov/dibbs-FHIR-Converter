@@ -44,11 +44,11 @@ namespace Dibbs.Fhir.Liquid.Converter
         ///     Returns null if input is nil and the third argument is false or nil, or if either of the first two arguments is null or empty.</returns>
         public static ValueTask<FluidValue> GetProperty(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var mapping = arguments.At(0).ToStringValue();
-            var property = arguments.At(1).IsNil() ? "code" : arguments.At(1).ToStringValue();
+            var mapping = arguments.At(0).ToStringValue(context);
+            var property = arguments.At(1).IsNil() ? "code" : arguments.At(1).ToStringValue(context);
 
-            // If this argument was not passed, NilValue.ToBooleanValue() will return false
-            var applyDefaultIfNull = arguments.At(2).ToBooleanValue();
+            // If this argument was not passed, NilValue.ToBooleanValue(context) will return false
+            var applyDefaultIfNull = arguments.At(2).ToBooleanValue(context);
             if ((input.IsNil() && applyDefaultIfNull == false)
                 || string.IsNullOrEmpty(mapping)
                 || string.IsNullOrEmpty(property))
@@ -56,10 +56,10 @@ namespace Dibbs.Fhir.Liquid.Converter
                 return NilValue.Instance;
             }
 
-            var inputString = input.ToStringValue();
+            var inputString = input.ToStringValue(context);
             var originalCode = string.IsNullOrEmpty(inputString) ? string.Empty : inputString;
 
-            var map = (context.GetValue("CodeMapping").ToObjectValue() as CodeMapping)?.Mapping?.GetValueOrDefault(
+            var map = (context.GetValue("CodeMapping").ToObjectValue(context) as CodeMapping)?.Mapping?.GetValueOrDefault(
                 mapping,
                 null);
             var codeMapping =
@@ -80,7 +80,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>A UUID. Returns nil if input is nil or empty.</returns>
         public static ValueTask<FluidValue> GenerateUUID(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var inputString = input.ToStringValue();
+            var inputString = input.ToStringValue(context);
             if (string.IsNullOrWhiteSpace(inputString))
             {
                 return NilValue.Instance;
@@ -90,7 +90,7 @@ namespace Dibbs.Fhir.Liquid.Converter
             var hash = SHA256.HashData(bytes);
             var guid = new byte[16];
             Array.Copy(hash, 0, guid, 0, 16);
-            return new StringValue(new Guid(guid).ToString());
+            return StringValue.Create(new Guid(guid).ToString());
         }
 
         /// <summary>
@@ -102,7 +102,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>If input string matches the UUID pattern return string prepended with `urn:uuid:`, else if it matches the OIN pattern return the input string prepended with `urn:oid:`. It matches neither return the input string unchanged. </returns>
         public static ValueTask<FluidValue> PrependID(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var inputString = input.ToStringValue();
+            var inputString = input.ToStringValue(context);
             if (string.IsNullOrEmpty(inputString))
             {
                 return StringValue.Empty;
@@ -110,11 +110,11 @@ namespace Dibbs.Fhir.Liquid.Converter
 
             if (UuidRegex().IsMatch(inputString))
             {
-                return new StringValue("urn:uuid:" + inputString.ToLower());
+                return StringValue.Create("urn:uuid:" + inputString.ToLower());
             }
             else if (OidRegex().IsMatch(inputString))
             {
-                return new StringValue("urn:oid:" + inputString);
+                return StringValue.Create("urn:oid:" + inputString);
             }
 
             return input;
@@ -129,8 +129,8 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The extension with the root removed, if the root was a URL prefix. Else return the extension unchanged.</returns>
         public static ValueTask<FluidValue> RemovePrefix(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var extension = input.ToStringValue();
-            var root = arguments.At(0).ToStringValue();
+            var extension = input.ToStringValue(context);
+            var root = arguments.At(0).ToStringValue(context);
 
             if (
                 !string.IsNullOrEmpty(root)
@@ -142,11 +142,11 @@ namespace Dibbs.Fhir.Liquid.Converter
 
                 if (newValue.StartsWith('/'))
                 {
-                    return new StringValue(newValue[1..]);
+                    return StringValue.Create(newValue[1..]);
                 }
             }
 
-            return new StringValue(extension);
+            return StringValue.Create(extension);
         }
 
         /// <summary>
@@ -160,7 +160,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The input formatted as a string with a leading zero as needed, or nil if input is not a number</returns>
         public static ValueTask<FluidValue> FormatValueQuantity(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var inputString = input.ToStringValue();
+            var inputString = input.ToStringValue(context);
             var match = DecimalRegex().Match(inputString);
 
             if (match.Success)
@@ -197,7 +197,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The non-number, non-whitespace portion of the string</returns>
         public static ValueTask<FluidValue> ExtractUnit(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var inputString = input.ToStringValue();
+            var inputString = input.ToStringValue(context);
             var match = NonNumericRegex().Match(inputString);
 
             if (match.Success)

@@ -5,20 +5,20 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = medicationAdministration.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceMedicationAdministration_ids = medicationAdministration.id | to_array -%}
+            {% for id in resourceMedicationAdministration_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status":"{{ medicationAdministration.statusCode.code | get_property: 'ValueSet/MedicationAdministrationStatus' }}",
         {% assign effectiveTimes = medicationAdministration.effectiveTime | to_array -%}
         {%- if effectiveTimes.size == 1 and medicationAdministration.effectiveTime.value -%}
-            {% include 'Utils/EffectiveTime', effectiveTime: medicationAdministration.effectiveTime %}
+            {% include 'Utils/EffectiveTime' with medicationAdministration.effectiveTime as effectiveTime %}
         {%- else -%}
             {% for effectiveTime in effectiveTimes %}
                 {% if effectiveTime.operator != "A" %}
                     {%  comment  %} only one of the times should actually return anything here {% endcomment %}
-                    {% include 'Utils/EffectiveTime', effectiveTime: effectiveTime %}
+                    {% include 'Utils/EffectiveTime' with effectiveTime as effectiveTime %}
                 {% endif %}
             {% endfor %}
         {%- endif -%}
@@ -27,7 +27,8 @@
             "text": "{{ medicationAdministration.text.reference._ | default: medicationAdministration.text._ | clean_string_from_tabs }}",
             "route":
             {
-                {% include 'DataType/CodeableConcept', CodeableConcept: medicationAdministration.routeCode -%}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: medicationAdministration.routeCode -%}
             },
             {% if medicationAdministration.doseQuantity.value -%}
                 "dose":
@@ -51,13 +52,14 @@
             {% endif -%}
         },
         "extension": [
-            {% assign entryRelationships = medicationAdministration.entryRelationship | to_array %}
-            {% for entryRelationship in entryRelationships %}
+            {% assign resourceMedicationAdministration_entryRelationships = medicationAdministration.entryRelationship | to_array %}
+            {% for entryRelationship in resourceMedicationAdministration_entryRelationships %}
                 {% if entryRelationship.observation and entryRelationship.observation.templateId.root == '2.16.840.1.113883.10.20.15.2.3.37' -%}
                     {
                         "url": "http://hl7.org/fhir/us/ecr/StructureDefinition/us-ph-therapeutic-medication-response-extension",
                         "valueCodeableConcept": {
-                            {% include 'DataType/CodeableConcept', CodeableConcept: entryRelationship.observation.value -%}
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: entryRelationship.observation.value -%}
                         },
                     }
                 {% endif %}

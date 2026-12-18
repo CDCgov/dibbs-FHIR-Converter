@@ -3,22 +3,22 @@
     "resource":{
         "resourceType": "CarePlan",
         "id":"{{ID}}",
-        {% assign entries = carePlan.entry | to_array -%}
+        {% assign resourceCarePlan_entries = carePlan.entry | to_array -%}
         "identifier":
         [
-            {% assign ids = carePlan.id | to_array -%}
+            {% assign resourceCarePlan_ids = carePlan.id | to_array -%}
             {% comment %}
                 Direct act entries become activities on this CarePlan instead of separate
                 resources. Include their ids so Entry References can find the CarePlan.
             {% endcomment %}
-            {% for entry in entries -%}
+            {% for entry in resourceCarePlan_entries -%}
                 {% if entry.act -%}
                     {% assign actIds = entry.act.id | to_array -%}
-                    {% assign ids = ids | concat: actIds -%}
+                    {% assign resourceCarePlan_ids = resourceCarePlan_ids | concat: actIds -%}
                 {% endif -%}
             {% endfor -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% for id in resourceCarePlan_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status": "unknown",
@@ -27,33 +27,35 @@
             "reference": "{{ patientReference }}",
         },
         "activity":[
-            {% for entry in entries %}
-                {% assign act = entry.act %}
+            {% for entry in resourceCarePlan_entries %}
+                {% assign resourceCarePlan_act = entry.act %}
                 {% comment %} Other entry types are handled in `Entry/PlanOfTreatment/entry` {% endcomment %}
-                {% if act %}
+                {% if resourceCarePlan_act %}
                     {
                         "detail": {
-                            {% if act.moodCode == "ARQ" or act.moodCode == "APT" or entry.encounter %}
+                            {% if resourceCarePlan_act.moodCode == "ARQ" or resourceCarePlan_act.moodCode == "APT" or entry.encounter %}
                                 "kind": "Appointment",
                             {% else %}
                                 "kind": "Task",
                             {% endif %}
-                            "code": { {% include 'DataType/CodeableConcept', CodeableConcept: act.code %} },
-                            {% assign reasons = act.entryRelationship | to_array | where: "typeCode", "RSON" %}
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            "code": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: resourceCarePlan_act.code %} },
+                            {% assign resourceCarePlan_reasons = resourceCarePlan_act.entryRelationship | to_array | where: "typeCode", "RSON" %}
                             "reasonCode": [
-                                {% for reason in reasons %}
-                                    { {% include 'DataType/CodeableConcept', CodeableConcept: reason.observation.value %} },
+                                {% for reason in resourceCarePlan_reasons %}
+                                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                                    { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: reason.observation.value %} },
                                 {% endfor %}
                             ],
-                            {% if act.effectiveTime %}
+                            {% if resourceCarePlan_act.effectiveTime %}
                                 "status": "scheduled",
                             {% else %}
                                 "status": "not-started",
                             {% endif %}
                             {% comment %} planned activities use scheduledString instead of scheduledDateTime {% endcomment %}
                             {% comment %} Using raw filter to prevent the output from Utils/EffectiveTime from being double-encoded because it outputs JSON {% endcomment %}
-                            {% capture time %}{% include 'Utils/EffectiveTime', effectiveTime: act.effectiveTime, timeType: "scheduled" %}{% endcapture %}
-                            {{ time |  replace_first: "DateTime", "String" | raw }}
+                            {% capture resourceCarePlan_time %}{% include 'Utils/EffectiveTime' with resourceCarePlan_act.effectiveTime as effectiveTime, timeType: "scheduled" %}{% endcapture %}
+                            {{ resourceCarePlan_time |  replace_first: "DateTime", "String" | raw }}
                         }
                     },
                 {% endif %}

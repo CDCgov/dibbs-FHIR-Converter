@@ -3,7 +3,7 @@
 {% include 'Reference/Observation/Subject', ID: observationId, REF: fullPatientId -%}
 {% if entry.observation.author.assignedAuthor -%}
     {% evaluate practitionerMentalId using 'Utils/GenerateId' obj: entry.observation.author.assignedAuthor -%}
-    {% include 'Resource/Practitioner', practitioner: entry.observation.author.assignedAuthor, ID: practitionerMentalId -%}
+    {% include 'Resource/Practitioner' with entry.observation.author.assignedAuthor as practitioner, ID: practitionerMentalId -%}
     {% assign fullPractitionerMentalId = practitionerMentalId | prepend: 'Practitioner/' -%}
     {% include 'Reference/Observation/Performer', ID: observationId, REF: fullPractitionerMentalId -%}
 {% endif -%}

@@ -5,9 +5,9 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = organization.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceOrganization_ids = organization.id | to_array -%}
+            {% for id in resourceOrganization_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         {% if organization.name -%}
@@ -17,16 +17,16 @@
         {% endif %}
         "address":
         [
-            {% assign addrs = organization.addr | to_array -%}
-            {% for addr in addrs -%}
-            { {% include 'DataType/Address', Address: addr -%} },
+            {% assign resourceOrganization_addrs = organization.addr | to_array -%}
+            {% for addr in resourceOrganization_addrs -%}
+            { {% include 'DataType/Address' with addr as Address -%} },
             {% endfor -%}
         ],
         "telecom":
         [
-            {% assign telecoms = organization.telecom | to_array -%}
-            {% for telecom in telecoms -%}
-            { {% include 'DataType/ContactPoint', ContactPoint: telecom -%} },
+            {% assign resourceOrganization_telecoms = organization.telecom | to_array -%}
+            {% for telecom in resourceOrganization_telecoms -%}
+            { {% include 'DataType/ContactPoint' with telecom as ContactPoint -%} },
             {% endfor -%}
         ],
     },

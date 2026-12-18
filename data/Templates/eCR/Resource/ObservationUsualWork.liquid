@@ -12,9 +12,9 @@
         },
         "identifier":
         [
-            {% assign ids = observationEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservationUsualWork_ids = observationEntry.id | to_array -%}
+            {% for id in resourceObservationUsualWork_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "category":
@@ -37,20 +37,23 @@
             {% else -%}
                 "{{ observationEntry.statusCode.code | get_property: 'ValueSet/ObservationStatus' }}",
             {% endif -%}
-        "code": { {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.code -%} },
-        {% include 'Utils/EffectiveTime', effectiveTime: observationEntry.effectiveTime %}
+        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+        "code": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: observationEntry.code -%} },
+        {% include 'Utils/EffectiveTime' with observationEntry.effectiveTime as effectiveTime %}
         {% include 'Utils/ValueHelper', value: observationEntry.value, origText: text._innerText -%}
         "component" : [
-            {% assign obsRelationships = observationEntry.entryRelationship | to_array -%}
-            {% for obsRelation in obsRelationships -%}
+            {% assign resourceObservationUsualWork_obsRelationships = observationEntry.entryRelationship | to_array -%}
+            {% for obsRelation in resourceObservationUsualWork_obsRelationships -%}
             {
                 "code":
                     {
                         {% if obsRelation.observation.code.translation.code -%}
-                            {% include 'DataType/CodeableConcept', CodeableConcept: obsRelation.observation.code.translation -%}
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: obsRelation.observation.code.translation -%}
                         {% endif -%}
                         {% if obsRelation.observation.code.translation.code == nil -%}
-                            {% include 'DataType/CodeableConcept', CodeableConcept: obsRelation.observation.code -%}
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: obsRelation.observation.code -%}
                         {% endif -%}
                     },
                 {% include 'Utils/ValueHelper', value: obsRelation.observation.value, origText: text._innerText -%}

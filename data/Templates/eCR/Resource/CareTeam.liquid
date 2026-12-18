@@ -5,9 +5,9 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = careTeamEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceCareTeam_ids = careTeamEntry.id | to_array -%}
+            {% for id in resourceCareTeam_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status": "{{ careTeamEntry.statusCode.code }}",
@@ -20,22 +20,24 @@
             "end": "{{ careTeamEntry.effectiveTime.high.value | format_as_date_time }}",
         },
         "participant": [
-            {% assign components = careTeamEntry.component | to_array -%}
-            {% for component in components -%}
+            {% assign resourceCareTeam_components = careTeamEntry.component | to_array -%}
+            {% for component in resourceCareTeam_components -%}
                 {
                     "role": [
                         {
                             {% if component.act.performer.functionCode and component.act.performer.functionCode.xmlns == "urn:hl7-org:sdtc" %}
-                                {% include 'DataType/CodeableConcept', CodeableConcept: component.act.performer.functionCode %}
+                                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                                {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: component.act.performer.functionCode %}
                             {% elsif component.act.performer.sdtc_functionCode %}
-                                {% include 'DataType/CodeableConcept', CodeableConcept: component.act.performer.sdtc_functionCode %}
+                                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                                {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: component.act.performer.sdtc_functionCode %}
                             {% endif %}
                         }
                     ],
-                    {% assign practitionerId = component.act.performer.assignedEntity | to_json_string | generate_uuid -%}
-                    {% assign fullPractitionerId = practitionerId | prepend: 'Practitioner/' -%}
+                    {% assign resourceCareTeam_practitionerId = component.act.performer.assignedEntity | to_json_string | generate_uuid -%}
+                    {% assign resourceCareTeam_fullPractitionerId = resourceCareTeam_practitionerId | prepend: 'Practitioner/' -%}
                     "member": {
-                        "reference": "{{ fullPractitionerId }}",
+                        "reference": "{{ resourceCareTeam_fullPractitionerId }}",
                     },
                     "period": {
                         "start": "{{ component.act.effectiveTime.low.value | format_as_date_time}}",

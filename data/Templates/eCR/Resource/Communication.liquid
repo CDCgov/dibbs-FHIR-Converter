@@ -6,7 +6,8 @@
         "status":"{{ communicationEntry.statusCode.code }}",
         "category":
         [
-            { {% include 'DataType/CodeableConcept', CodeableConcept: communicationEntry.code -%} },
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: communicationEntry.code -%} },
         ],
     },
 },

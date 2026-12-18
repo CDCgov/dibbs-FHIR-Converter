@@ -1,51 +1,51 @@
 {% comment %} Procedure activity act is a subset of procedure activity procedure {% endcomment %}
-{% assign procedure = entry.procedure %}
+{% assign entryProcedureEntry_procedure = entry.procedure %}
 {% if entry.act %}
-    {% assign procedure = entry.act %}
+    {% assign entryProcedureEntry_procedure = entry.act %}
 {% endif %}
-{% assign procedureId = procedure | to_json_string | generate_uuid -%}
-{% if procedure -%}
-    {% include 'Resource/Procedure', procedureEntry: procedure, ID: procedureId -%}
-    {% include 'Reference/Procedure/Subject', ID: procedureId, REF: fullPatientId -%}
+{% assign entryProcedureEntry_procedureId = entryProcedureEntry_procedure | to_json_string | generate_uuid -%}
+{% if entryProcedureEntry_procedure -%}
+    {% include 'Resource/Procedure', procedureEntry: entryProcedureEntry_procedure, ID: entryProcedureEntry_procedureId -%}
+    {% include 'Reference/Procedure/Subject', ID: entryProcedureEntry_procedureId, REF: fullPatientId -%}
 
-    {% assign participants = procedure.participant | to_array %}
-    {% for participant in participants %}
+    {% assign entryProcedureEntry_participants = entryProcedureEntry_procedure.participant | to_array %}
+    {% for participant in entryProcedureEntry_participants %}
         {% if participant.typeCode == "DEV" %}
-            {% assign deviceId = participant.participantRole | to_json_string | generate_uuid %}
-            {% assign fullDeviceId = deviceId | prepend: 'Device/' %}
-            {% include 'Resource/DeviceProductInstance', ID: deviceId, deviceEntry: participant.participantRole %}
-            {% include 'Reference/Procedure/ProductInstance', ID: procedureId, REF: fullDeviceId -%}
+            {% assign entryProcedureEntry_deviceId = participant.participantRole | to_json_string | generate_uuid %}
+            {% assign entryProcedureEntry_fullDeviceId = entryProcedureEntry_deviceId | prepend: 'Device/' %}
+            {% include 'Resource/DeviceProductInstance', ID: entryProcedureEntry_deviceId, deviceEntry: participant.participantRole %}
+            {% include 'Reference/Procedure/ProductInstance', ID: entryProcedureEntry_procedureId, REF: entryProcedureEntry_fullDeviceId -%}
         {% elsif participant.typeCode == "LOC" %}
-            {% assign locationId = participant.participantRole | to_json_string | generate_uuid %}
-            {% assign fullLocationId = locationId | prepend: 'Location/' %}
-            {% include 'Resource/Location', ID: locationId, location: participant.participantRole %}
-            {% include 'Reference/Procedure/Location', ID: procedureId, REF: fullLocationId -%}
+            {% assign entryProcedureEntry_locationId = participant.participantRole | to_json_string | generate_uuid %}
+            {% assign entryProcedureEntry_fullLocationId = entryProcedureEntry_locationId | prepend: 'Location/' %}
+            {% include 'Resource/Location' with participant.participantRole as location, ID: entryProcedureEntry_locationId %}
+            {% include 'Reference/Procedure/Location', ID: entryProcedureEntry_procedureId, REF: entryProcedureEntry_fullLocationId -%}
         {% endif %}
     {% endfor %}
 
-    {% assign rels = procedure.entryRelationship | to_array %}
-    {% for rel in rels %}
+    {% assign entryProcedureEntry_rels = entryProcedureEntry_procedure.entryRelationship | to_array %}
+    {% for rel in entryProcedureEntry_rels %}
         {% if rel.typeCode == "COMP" and rel.substanceAdministration.templateId.root == "2.16.840.1.113883.10.20.22.4.16" %}
             {% assign adminId = rel.substanceAdministration | to_json_string | generate_uuid %}
             {% assign fullAdminId = adminId | prepend: 'MedicationAdministration/' %}
-            {% include 'Entry/MedicationAdministration/entry', entry: rel %}
-            {% include 'Reference/Procedure/MedicationAdministration', ID: procedureId, REF: fullAdminId -%}
+            {% include 'Entry/MedicationAdministration/entry' with rel as entry %}
+            {% include 'Reference/Procedure/MedicationAdministration', ID: entryProcedureEntry_procedureId, REF: fullAdminId -%}
         {% endif %}
     {% endfor %}
 
-    {% assign orgs = procedure.performer.assignedEntity.representedOrganization | to_array %}
+    {% assign orgs = entryProcedureEntry_procedure.performer.assignedEntity.representedOrganization | to_array %}
     {% for org in orgs %}
         {% if org.name._ -%}
-            {% assign organizationId = org | to_json_string | generate_uuid -%}
-            {% include 'Resource/Organization', organization: org, ID: organizationId -%}
-            {% assign fullOrganizationId = organizationId | prepend: 'Organization/' -%}
-            {% include 'Reference/Procedure/Performer_Actor', ID: procedureId, REF: fullOrganizationId -%}
+            {% assign entryProcedureEntry_organizationId = org | to_json_string | generate_uuid -%}
+            {% include 'Resource/Organization' with org as organization, ID: entryProcedureEntry_organizationId -%}
+            {% assign entryProcedureEntry_fullOrganizationId = entryProcedureEntry_organizationId | prepend: 'Organization/' -%}
+            {% include 'Reference/Procedure/Performer_Actor', ID: entryProcedureEntry_procedureId, REF: entryProcedureEntry_fullOrganizationId -%}
         {% endif -%}
     {% endfor %}
 {% endif -%}
 
 {% if entry.observation -%}
-    {% assign observationId = entry.observation | to_json_string | generate_uuid -%}
-    {% include 'Resource/Observation', observationCategory: "procedure", observationEntry: entry.observation, ID: observationId -%}
-    {% include 'Reference/Observation/Subject', ID: observationId, REF: fullPatientId -%}
+    {% assign entryProcedureEntry_observationId = entry.observation | to_json_string | generate_uuid -%}
+    {% include 'Resource/Observation', observationCategory: "procedure", observationEntry: entry.observation, ID: entryProcedureEntry_observationId -%}
+    {% include 'Reference/Observation/Subject', ID: entryProcedureEntry_observationId, REF: fullPatientId -%}
 {% endif -%}

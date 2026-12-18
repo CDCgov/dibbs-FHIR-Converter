@@ -1,3 +1,6 @@
+{% comment %}
+Pass renamed caller values explicitly to partials that previously inherited them.
+{% endcomment -%}
 {% comment %} Planned Act {% endcomment %}
 {% comment %} Handled inline in Resource/CarePlan {% endcomment %}
 
@@ -17,16 +20,16 @@
 
     {% assign performers = service.performer | to_array %}
     {% for performer in performers %}
-        {% assign performerId = performer| to_json_string | generate_uuid -%}
-        {% assign fullPerformerId = performerId | prepend: 'Practitioner/' %}
-        {%- include 'Resource/Practitioner', ID: performerId, practitioner: performer.assignedEntity -%}
-        {% include 'Reference/ServiceRequest/Performer', ID: serviceId, REF: fullPerformerId -%}
+        {% assign entryPlanOfTreatmentEntry_performerId = performer| to_json_string | generate_uuid -%}
+        {% assign entryPlanOfTreatmentEntry_fullPerformerId = entryPlanOfTreatmentEntry_performerId | prepend: 'Practitioner/' %}
+        {%- include 'Resource/Practitioner' with performer.assignedEntity as practitioner, ID: entryPlanOfTreatmentEntry_performerId -%}
+        {% include 'Reference/ServiceRequest/Performer', ID: serviceId, REF: entryPlanOfTreatmentEntry_fullPerformerId -%}
     {% endfor %}
 
     {% if service.author %}
         {% assign authorId = service.author | to_json_string | generate_uuid -%}
         {% assign fullAuthorId = authorId | prepend: 'Practitioner/' %}
-        {%- include 'Resource/Practitioner', ID: authorId, practitioner: service.author.assignedAuthor -%}
+        {%- include 'Resource/Practitioner' with service.author.assignedAuthor as practitioner, ID: authorId -%}
         {% include 'Reference/ServiceRequest/Requester', ID: serviceId, REF: fullAuthorId -%}
     {% endif %}
 {% endif %}
@@ -37,41 +40,41 @@
     {% assign medId = med | to_json_string | generate_uuid -%}
     {% assign fullMedId = medId | prepend: 'MedicationRequest/' %}
     {% include 'Reference/CarePlan/Activity_Reference', ID: carePlanId,  REF: fullMedId -%}
-    {% include 'Resource/MedicationRequest', medicationRequest: med, ID: medId, intent: "plan" -%}
+    {% include 'Resource/MedicationRequest' with med as medicationRequest, ID: medId, intent: "plan" -%}
     {% include 'Reference/MedicationRequest/Subject', ID: medId, REF: fullPatientId -%}
 
     {% assign performers = med.performer | to_array %}
     {% for performer in performers %}
-        {% assign performerId = performer| to_json_string | generate_uuid -%}
-        {% assign fullPerformerId = performerId | prepend: 'Practitioner/' %}
-        {%- include 'Resource/Practitioner', ID: performerId, practitioner: performer.assignedEntity -%}
-        {% include 'Reference/MedicationRequest/Performer', ID: medId, REF: fullPerformerId -%}
+        {% assign entryPlanOfTreatmentEntry_performerId = performer| to_json_string | generate_uuid -%}
+        {% assign entryPlanOfTreatmentEntry_fullPerformerId = entryPlanOfTreatmentEntry_performerId | prepend: 'Practitioner/' %}
+        {%- include 'Resource/Practitioner' with performer.assignedEntity as practitioner, ID: entryPlanOfTreatmentEntry_performerId -%}
+        {% include 'Reference/MedicationRequest/Performer', ID: medId, REF: entryPlanOfTreatmentEntry_fullPerformerId -%}
     {% endfor %}
 
     {% if med.author %}
         {% assign authorId = med.author | to_json_string | generate_uuid -%}
         {% assign fullAuthorId = authorId | prepend: 'Practitioner/' %}
-        {%- include 'Resource/Practitioner', ID: authorId, practitioner: med.author.assignedAuthor -%}
+        {%- include 'Resource/Practitioner' with med.author.assignedAuthor as practitioner, ID: authorId -%}
         {% include 'Reference/MedicationRequest/Requester', ID: medId, REF: fullAuthorId -%}
     {% endif %}
 
 {% endif %}
 
-{%- assign encounter = entry.encounter -%}
-{%- if encounter -%}
-    {% assign encounterId = encounter | to_json_string | generate_uuid -%}
-    {% assign fullEncounterId = encounterId | prepend: 'Encounter/' %}
+{%- assign entryPlanOfTreatmentEntry_encounter = entry.encounter -%}
+{%- if entryPlanOfTreatmentEntry_encounter -%}
+    {% assign entryPlanOfTreatmentEntry_encounterId = entryPlanOfTreatmentEntry_encounter | to_json_string | generate_uuid -%}
+    {% assign entryPlanOfTreatmentEntry_fullEncounterId = entryPlanOfTreatmentEntry_encounterId | prepend: 'Encounter/' %}
 
-    {% include 'Reference/CarePlan/Encounter', ID: carePlanId,  REF: fullEncounterId -%}
-    {% include 'Resource/Encounter', serviceEntry: encounter, ID: encounterId -%}
+    {% include 'Reference/CarePlan/Encounter', ID: carePlanId,  REF: entryPlanOfTreatmentEntry_fullEncounterId -%}
+    {% include 'Resource/Encounter' with entryPlanOfTreatmentEntry_encounter as encounter, serviceEntry: entryPlanOfTreatmentEntry_encounter, ID: entryPlanOfTreatmentEntry_encounterId -%}
 
-    {% assign participants = encounter.participant | to_array %}
-    {%- for participant in participants -%}
+    {% assign entryPlanOfTreatmentEntry_participants = entryPlanOfTreatmentEntry_encounter.participant | to_array %}
+    {%- for participant in entryPlanOfTreatmentEntry_participants -%}
         {%- if participant.typeCode == "LOC" -%}
-            {% assign locationId = participant.participantRole | to_json_string | generate_uuid %}
-            {% assign fullLocationId = locationId | prepend: 'Location/' %}
-            {% include 'Resource/Location', ID: locationId, location: participant.participantRole %}
-            {% include 'Reference/Encounter/Location_Location', ID: encounterId, REF: fullLocationId -%}
+            {% assign entryPlanOfTreatmentEntry_locationId = participant.participantRole | to_json_string | generate_uuid %}
+            {% assign entryPlanOfTreatmentEntry_fullLocationId = entryPlanOfTreatmentEntry_locationId | prepend: 'Location/' %}
+            {% include 'Resource/Location' with participant.participantRole as location, ID: entryPlanOfTreatmentEntry_locationId %}
+            {% include 'Reference/Encounter/Location_Location', ID: entryPlanOfTreatmentEntry_encounterId, REF: entryPlanOfTreatmentEntry_fullLocationId -%}
         {% endif %}
     {%- endfor -%}
 {%- endif -%}

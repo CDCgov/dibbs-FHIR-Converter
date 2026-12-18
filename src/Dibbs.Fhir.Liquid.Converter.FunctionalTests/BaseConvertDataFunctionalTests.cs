@@ -65,13 +65,14 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
 
         protected void ConvertCCDAMessageAndValidateExpectedResponse(ITemplateProvider templateProvider, string rootTemplate, string inputFile, string expectedFile)
         {
-            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), TemplateUtility.TemplateOptions);
-            var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TemplateUtility.TemplateDirectory));
+            using var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TemplateUtility.TemplateDirectory));
+            var options = TemplateUtility.CreateTemplateOptions(fileProvider);
+            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), options);
             var rawInputContent = File.ReadAllText(inputFile);
             var ecrDoc = XDocument.Parse(rawInputContent);
             ecrDoc = EcrProcessor.ResolveReferences(ecrDoc);
             var inputContent = ecrDoc.ToString();
-            var actualContent = ccdaProcessor.Convert(inputContent, rootTemplate, TemplateUtility.TemplateDirectory, templateProvider, fileProvider);
+            var actualContent = ccdaProcessor.Convert(inputContent, rootTemplate, TemplateUtility.TemplateDirectory, templateProvider);
 
             var updateSnapshot = Environment.GetEnvironmentVariable("UPDATE_SNAPSHOT") ?? "false";
             if (string.Equals(updateSnapshot.Trim(), "true", StringComparison.OrdinalIgnoreCase))
@@ -109,10 +110,11 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
             var validateFhir = Environment.GetEnvironmentVariable("VALIDATE_FHIR") ?? "false";
             if (validateFhir.Trim() == "false") return;
 
-            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), TemplateUtility.TemplateOptions);
             var inputContent = File.ReadAllText(inputFile);
-            var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TemplateUtility.TemplateDirectory));
-            var actualContent = ccdaProcessor.Convert(inputContent, rootTemplate, TemplateUtility.TemplateDirectory, templateProvider, fileProvider);
+            using var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TemplateUtility.TemplateDirectory));
+            var options = TemplateUtility.CreateTemplateOptions(fileProvider);
+            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), options);
+            var actualContent = ccdaProcessor.Convert(inputContent, rootTemplate, TemplateUtility.TemplateDirectory, templateProvider);
 
             var fhirJsonConverterOptions = new FhirJsonConverterOptions();
             var serializerOptions = new JsonSerializerOptions()

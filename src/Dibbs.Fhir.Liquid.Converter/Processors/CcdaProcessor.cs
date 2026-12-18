@@ -12,7 +12,6 @@ using Dibbs.Fhir.Liquid.Converter.OutputProcessors;
 using Dibbs.Fhir.Liquid.Converter.Utilities;
 using Fluid;
 using Fluid.Values;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 
 namespace Dibbs.Fhir.Liquid.Converter.Processors
@@ -32,20 +31,20 @@ namespace Dibbs.Fhir.Liquid.Converter.Processors
 
         protected override string DefaultRootTemplateParentPath { get; set; } = "eCR";
 
-        protected override string InternalConvert(string data, string rootTemplate, string templatesPath, ITemplateProvider templateProvider, IFileProvider fileProvider)
+        protected override string InternalConvert(string data, string rootTemplate, string templatesPath, ITemplateProvider templateProvider)
         {
             object ccdaData = parser.Parse(data);
-            string converted = InternalConvertFromObject(ccdaData, rootTemplate, templatesPath, templateProvider, fileProvider);
+            string converted = InternalConvertFromObject(ccdaData, rootTemplate, templatesPath, templateProvider);
             return EntryReferencePostProcessor.Process(converted, data);
         }
 
-        protected override TemplateContext CreateContext(ITemplateProvider templateProvider, IDictionary<string, object> data, string rootTemplate, IFileProvider fileProvider)
+        protected override TemplateContext CreateContext(ITemplateProvider templateProvider, IDictionary<string, object> data, string rootTemplate)
         {
-            var context = base.CreateContext(templateProvider, data, rootTemplate, fileProvider);
+            var context = base.CreateContext(templateProvider, data, rootTemplate);
 
             if (codeMapping.Mapping.Keys.Count > 0)
             {
-                context.SetValue("CodeMapping", new ObjectValue(codeMapping));
+                context.SetValue("CodeMapping", ObjectValue.Create(codeMapping));
             }
 
             return context;

@@ -1,12 +1,23 @@
-{% if firstSections == nil %}
- {% assign firstSections = msg | get_first_ccda_sections_by_template_id: '2.16.840.1.113883.10.20.22.2.17' -%}
+{% comment %}
+Initialize conditional/defaulted values from the current arguments on every call
+to avoid reusing values left by a previous include.
+{% endcomment -%}
+{% assign sectionSocialHistory_firstSections = firstSections -%}
+{% assign sectionSocialHistory_socialHistoryText = socialHistoryText -%}
+{% assign sectionSocialHistory_text = text -%}
+{% if sectionSocialHistory_firstSections == nil %}
+ {% assign sectionSocialHistory_firstSections = msg | get_first_ccda_sections_by_template_id: '2.16.840.1.113883.10.20.22.2.17' -%}
 {% endif %}
 
-{% if text == nil %}
- {% assign text = firstSections.2_16_840_1_113883_10_20_22_2_17.text -%}
- {% assign socialHistoryText = text._innerText -%}
+{% if sectionSocialHistory_text == nil %}
+ {% assign sectionSocialHistory_text = sectionSocialHistory_firstSections.2_16_840_1_113883_10_20_22_2_17.text -%}
+ {% assign sectionSocialHistory_socialHistoryText = sectionSocialHistory_text._innerText -%}
 {% endif %}
 
 {% if patientSectionObservations == nil -%}
-    {{ firstSections.2_16_840_1_113883_10_20_22_2_17.entry | to_array | batch_render: 'Entry/SocialHistory/entry', 'entry' }}
+    {% comment %}Pass the section's text explicitly now that includes share assignments.{% endcomment %}
+    {% assign socialHistoryEntries = sectionSocialHistory_firstSections.2_16_840_1_113883_10_20_22_2_17.entry | to_array %}
+    {% for entry in socialHistoryEntries %}
+        {% include 'Entry/SocialHistory/entry' with entry as entry, text: sectionSocialHistory_text, socialHistoryText: sectionSocialHistory_socialHistoryText %},
+    {% endfor %}
 {% endif -%}

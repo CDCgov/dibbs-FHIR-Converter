@@ -5,9 +5,9 @@
         "id":"{{ID}}",
         "identifier":
         [
-            {% assign ids = allergyEntry.id | to_array -%}
-            {% for i in ids -%}
-                {% include 'DataType/Identifier', Identifier: i -%}
+            {% assign resourceAllergyIntolerance_ids = allergyEntry.id | to_array -%}
+            {% for i in resourceAllergyIntolerance_ids -%}
+                {% include 'DataType/Identifier' with i as Identifier -%}
             {% endfor -%}
         ],
         "clinicalStatus":
@@ -26,24 +26,28 @@
             {% for r in relationships -%}
             {
                 {% if allergyEntry.participant.participantRole.playingEntity.code.translation -%}
-                    "substance":{ {% include 'DataType/CodeableConcept', CodeableConcept: allergyEntry.participant.participantRole.playingEntity.code.translation -%} },
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    "substance":{ {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: allergyEntry.participant.participantRole.playingEntity.code.translation -%} },
                 {% else -%}
-                    "substance":{ {% include 'DataType/CodeableConcept', CodeableConcept: allergyEntry.participant.participantRole.playingEntity.code -%} },
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    "substance":{ {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: allergyEntry.participant.participantRole.playingEntity.code -%} },
                 {% endif -%}
 
-                {% assign templateIdString = r.observation.templateId | to_json_string -%}
-                {% if templateIdString contains '"2.16.840.1.113883.10.20.22.4.9"' -%}
+                {% assign resourceAllergyIntolerance_templateIdString = r.observation.templateId | to_json_string -%}
+                {% if resourceAllergyIntolerance_templateIdString contains '"2.16.840.1.113883.10.20.22.4.9"' -%}
                     "manifestation":
                     [
                         {% if r.observation.value.translation -%}
-                            { {% include 'DataType/CodeableConcept', CodeableConcept: r.observation.value.translation -%} },
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: r.observation.value.translation -%} },
                         {% else -%}
-                            { {% include 'DataType/CodeableConcept', CodeableConcept: r.observation.value -%} },
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: r.observation.value -%} },
                         {% endif -%}
                     ],
                     "onset": "{{ r.observation.effectiveTime.low.value | format_as_date_time }}",
                 {% endif -%}
-                {% if templateIdString contains '"2.16.840.1.113883.10.20.22.4.8"' -%}
+                {% if resourceAllergyIntolerance_templateIdString contains '"2.16.840.1.113883.10.20.22.4.8"' -%}
                     {% if r.observation.value.translation -%}
                         "severity":"{{ r.observation.value.translation.displayName | downcase | get_property: 'ValueSet/AllergySeverity' }}",
                     {% else -%}

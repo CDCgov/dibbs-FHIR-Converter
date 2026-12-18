@@ -9,6 +9,7 @@ using System.Text.Json;
 using Dibbs.Fhir.Liquid.Converter.Exceptions;
 using Dibbs.Fhir.Liquid.Converter.Models;
 using Fluid;
+using Microsoft.Extensions.FileProviders;
 
 namespace Dibbs.Fhir.Liquid.Converter.Utilities
 {
@@ -16,27 +17,24 @@ namespace Dibbs.Fhir.Liquid.Converter.Utilities
     {
         private static readonly string TemplateDirectoryValue = Environment.GetEnvironmentVariable("TEMPLATES_PATH") ?? "../../data/Templates/eCR";
 
-        // We only use one instance of TemplateOptions because it caches templates that are referenced by include or render tags and we can re-use them for other eCRs
-        private static readonly TemplateOptions TemplateOptionsValue;
-
         // Instantiating a FluidParser instance is expensive
         // so this is the one we will use across the whole application
         public static readonly FluidParser Parser;
 
         static TemplateUtility()
         {
-            // AllowParentheses allows grouping of expressions in templates with parentheses
-            Parser = new FluidParser(new FluidParserOptions { AllowParentheses = true });
-            Parser.RegisterParserTag("evaluate", EvaluateParser.Parser, async (evaluateTag, w, e, c) =>
+            Parser = new FluidParser(new FluidParserOptions
             {
-                return await evaluateTag.WriteToAsync(w, e, c);
+                AllowParentheses = true,
+
+                // Existing templates use escaped backslashes in regular expressions.
+                AllowStringEscapeSequences = true,
             });
 
-            TemplateOptionsValue = new TemplateOptions
-            {
-                MaxSteps = 10000000,
-            };
-            AddFilters(TemplateOptionsValue);
+            Parser.RegisterParserTag(
+                "evaluate",
+                EvaluateParser.Parser,
+                static (statement, output, encoder, context) => statement.WriteToAsync(output, encoder, context));
         }
 
         public static string RootTemplateParentPathScope => "RootTemplateParentPath";
@@ -45,51 +43,59 @@ namespace Dibbs.Fhir.Liquid.Converter.Utilities
 
         public static string TemplateDirectory => TemplateDirectoryValue;
 
-        public static TemplateOptions TemplateOptions => TemplateOptionsValue;
-
         public static JavaScriptEncoder JsonStringEncoder => JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
 
-        public static void AddFilters(TemplateOptions options)
+        public static TemplateOptions CreateTemplateOptions(IFileProvider fileProvider)
+        {
+            var builder = new TemplateOptionsBuilder()
+                .WithMaxSteps(10_000_000)
+                .WithFileProvider(new FileProviderTemplateFileProvider(fileProvider));
+
+            AddFilters(builder);
+            return builder.Build();
+        }
+
+        public static void AddFilters(TemplateOptionsBuilder options)
         {
             // CollectionFilters
-            options.Filters.AddFilter("to_array", Filters.ToArray);
-            options.Filters.AddFilter("batch_render", Filters.BatchRender);
-            options.Filters.AddFilter("nested_where", Filters.NestedWhere);
+            options.AddFilter("to_array", Filters.ToArray);
+            options.AddFilter("batch_render", Filters.BatchRender);
+            options.AddFilter("nested_where", Filters.NestedWhere);
 
             // CustomFilters
-            options.Filters.AddFilter("clean_string_from_tabs", Filters.CleanStringFromTabs);
-            options.Filters.AddFilter("print_object", Filters.PrintObject);
-            options.Filters.AddFilter("get_loinc_name", Filters.GetLoincName);
-            options.Filters.AddFilter("get_snomed_name", Filters.GetSnomedName);
-            options.Filters.AddFilter("get_rxnorm_name", Filters.GetRxnormName);
-            options.Filters.AddFilter("find_inner_text_by_id", Filters.FindInnerTextById);
-            options.Filters.AddFilter("format_quantity", Filters.FormatQuantity);
+            options.AddFilter("clean_string_from_tabs", Filters.CleanStringFromTabs);
+            options.AddFilter("print_object", Filters.PrintObject);
+            options.AddFilter("get_loinc_name", Filters.GetLoincName);
+            options.AddFilter("get_snomed_name", Filters.GetSnomedName);
+            options.AddFilter("get_rxnorm_name", Filters.GetRxnormName);
+            options.AddFilter("find_inner_text_by_id", Filters.FindInnerTextById);
+            options.AddFilter("format_quantity", Filters.FormatQuantity);
 
             // DateFilters
-            options.Filters.AddFilter("add_hyphens_date", Filters.AddHyphensDate);
-            options.Filters.AddFilter("format_as_date_time", Filters.FormatAsDateTime);
-            options.Filters.AddFilter("now", Filters.Now);
-            options.Filters.AddFilter("format_width_as_period", Filters.FormatWidthAsPeriod);
+            options.AddFilter("add_hyphens_date", Filters.AddHyphensDate);
+            options.AddFilter("format_as_date_time", Filters.FormatAsDateTime);
+            options.AddFilter("now", Filters.Now);
+            options.AddFilter("format_width_as_period", Filters.FormatWidthAsPeriod);
 
             // GeneralFilters
-            options.Filters.AddFilter("prepend_id", Filters.PrependID);
-            options.Filters.AddFilter("generate_uuid", Filters.GenerateUUID);
-            options.Filters.AddFilter("get_property", Filters.GetProperty);
-            options.Filters.AddFilter("remove_prefix", Filters.RemovePrefix);
+            options.AddFilter("prepend_id", Filters.PrependID);
+            options.AddFilter("generate_uuid", Filters.GenerateUUID);
+            options.AddFilter("get_property", Filters.GetProperty);
+            options.AddFilter("remove_prefix", Filters.RemovePrefix);
 
             // SectionFilters
-            options.Filters.AddFilter("get_first_ccda_sections_by_template_id", Filters.GetFirstCcdaSectionsByTemplateId);
+            options.AddFilter("get_first_ccda_sections_by_template_id", Filters.GetFirstCcdaSectionsByTemplateId);
 
             // StringFilters
-            options.Filters.AddFilter("remove_regex", Filters.RemoveRegex);
-            options.Filters.AddFilter("match", Filters.Match);
-            options.Filters.AddFilter("to_xhtml", Filters.ToXhtml);
-            options.Filters.AddFilter("prepend", Filters.Prepend);
-            options.Filters.AddFilter("append", Filters.Append);
-            options.Filters.AddFilter("to_json_string", Filters.ToJsonString);
-            options.Filters.AddFilter("gzip", Filters.Gzip);
-            options.Filters.AddFilter("format_valuequantity", Filters.FormatValueQuantity);
-            options.Filters.AddFilter("extract_unit", Filters.ExtractUnit);
+            options.AddFilter("remove_regex", Filters.RemoveRegex);
+            options.AddFilter("match", Filters.Match);
+            options.AddFilter("to_xhtml", Filters.ToXhtml);
+            options.AddFilter("prepend", Filters.Prepend);
+            options.AddFilter("append", Filters.Append);
+            options.AddFilter("to_json_string", Filters.ToJsonString);
+            options.AddFilter("gzip", Filters.Gzip);
+            options.AddFilter("format_valuequantity", Filters.FormatValueQuantity);
+            options.AddFilter("extract_unit", Filters.ExtractUnit);
         }
 
         public static IFluidTemplate ParseTemplate(string templateKey, string content)

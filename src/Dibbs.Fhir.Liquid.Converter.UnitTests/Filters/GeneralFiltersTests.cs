@@ -33,7 +33,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
 
             // context with null CodeMapping
             context.SetValue("CodeMapping", NilValue.Instance);
-            Assert.Equal("M", Filters.GetProperty(StringValue.Create("M"), new FilterArguments(StringValue.Create("Gender")), context).Result.ToStringValue());
+            Assert.Equal("M", Filters.GetProperty(StringValue.Create("M"), new FilterArguments(StringValue.Create("Gender")), context).Result.ToStringValue(context));
 
             // context with valid CodeMapping
             context.SetValue("CodeMapping",
@@ -53,7 +53,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                     }
                 )
             );
-            Assert.Equal("male", Filters.GetProperty(StringValue.Create("M"), new FilterArguments(StringValue.Create("CodeSystem/Gender")), context).Result.ToStringValue());
+            Assert.Equal("male", Filters.GetProperty(StringValue.Create("M"), new FilterArguments(StringValue.Create("CodeSystem/Gender")), context).Result.ToStringValue(context));
             Assert.Equal(NilValue.Instance, Filters.GetProperty(StringValue.Create("M"), FilterArguments.Empty, context).Result);
             Assert.Equal(NilValue.Instance, Filters.GetProperty(StringValue.Create("M"), new FilterArguments(StringValue.Create(string.Empty)), context).Result);
         }
@@ -74,14 +74,14 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             string id = "fc97958d-4b72-47a4-887f-b14ff8bcc859";
             var context = new TemplateContext();
-            Assert.Equal("urn:uuid:" + id, Filters.PrependID(StringValue.Create(id), FilterArguments.Empty, context).Result.ToStringValue());
+            Assert.Equal("urn:uuid:" + id, Filters.PrependID(StringValue.Create(id), FilterArguments.Empty, context).Result.ToStringValue(context));
         }
         [Fact]
         public void PrependIdTest_uuid_uppercase()
         {
             string id = "FC97958D-4B72-47A4-887F-B14FF8BCC859";
             var context = new TemplateContext();
-            Assert.Equal("urn:uuid:" + id.ToLower(), Filters.PrependID(StringValue.Create(id), FilterArguments.Empty, context).Result.ToStringValue());
+            Assert.Equal("urn:uuid:" + id.ToLower(), Filters.PrependID(StringValue.Create(id), FilterArguments.Empty, context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -89,7 +89,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             string id = "1.3.6.1.4.1.343";
             var context = new TemplateContext();
-            Assert.Equal("urn:oid:" + id, Filters.PrependID(StringValue.Create(id), FilterArguments.Empty, context).Result.ToStringValue());
+            Assert.Equal("urn:oid:" + id, Filters.PrependID(StringValue.Create(id), FilterArguments.Empty, context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -97,7 +97,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             string id = "a random ID";
             var context = new TemplateContext();
-            Assert.Equal(id, Filters.PrependID(StringValue.Create(id), FilterArguments.Empty, context).Result.ToStringValue());
+            Assert.Equal(id, Filters.PrependID(StringValue.Create(id), FilterArguments.Empty, context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -107,7 +107,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             string root = "http://example.com/user";
             var context = new TemplateContext();
 
-            Assert.Equal("1", Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue());
+            Assert.Equal("1", Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -117,7 +117,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             string root = "\"http://example.com/user\"";
             var context = new TemplateContext();
 
-            Assert.Equal(extension, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue());
+            Assert.Equal(extension, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -127,7 +127,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             string root = "\"not url\"";
             var context = new TemplateContext();
 
-            Assert.Equal(extension, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue());
+            Assert.Equal(extension, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -137,7 +137,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             string root = "\"http://example.com/use\"";
             var context = new TemplateContext();
 
-            Assert.Equal(extension, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue());
+            Assert.Equal(extension, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -149,7 +149,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             string expected = "category/user/1";
             var context = new TemplateContext();
 
-            Assert.Equal(expected, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue());
+            Assert.Equal(expected, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -161,7 +161,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             string expected = "user/1";
             var context = new TemplateContext();
 
-            Assert.Equal(expected, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue());
+            Assert.Equal(expected, Filters.RemovePrefix(StringValue.Create(extension), new FilterArguments(StringValue.Create(root)), context).Result.ToStringValue(context));
         }
 
         [Fact]
@@ -169,11 +169,11 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             var context = new TemplateContext();
 
-            Assert.Equal("0.29", Filters.FormatValueQuantity(StringValue.Create(".29"), FilterArguments.Empty, context).Result.ToStringValue());
-            Assert.Equal("300", Filters.FormatValueQuantity(StringValue.Create("300"), FilterArguments.Empty, context).Result.ToStringValue());
-            Assert.Equal("0.50", Filters.FormatValueQuantity(StringValue.Create(".50 in"), FilterArguments.Empty, context).Result.ToStringValue());
-            Assert.Equal("300.00", Filters.FormatValueQuantity(StringValue.Create("300.00"), FilterArguments.Empty, context).Result.ToStringValue());
-            Assert.Equal("-300", Filters.FormatValueQuantity(StringValue.Create("-300"), FilterArguments.Empty, context).Result.ToStringValue());
+            Assert.Equal("0.29", Filters.FormatValueQuantity(StringValue.Create(".29"), FilterArguments.Empty, context).Result.ToStringValue(context));
+            Assert.Equal("300", Filters.FormatValueQuantity(StringValue.Create("300"), FilterArguments.Empty, context).Result.ToStringValue(context));
+            Assert.Equal("0.50", Filters.FormatValueQuantity(StringValue.Create(".50 in"), FilterArguments.Empty, context).Result.ToStringValue(context));
+            Assert.Equal("300.00", Filters.FormatValueQuantity(StringValue.Create("300.00"), FilterArguments.Empty, context).Result.ToStringValue(context));
+            Assert.Equal("-300", Filters.FormatValueQuantity(StringValue.Create("-300"), FilterArguments.Empty, context).Result.ToStringValue(context));
             Assert.True(Filters.FormatValueQuantity(StringValue.Create("in"), FilterArguments.Empty, context).Result.IsNil());
         }
 
@@ -182,8 +182,8 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             var context = new TemplateContext();
 
-            Assert.Equal("in", Filters.ExtractUnit(StringValue.Create("12 in"), FilterArguments.Empty, context).Result.ToStringValue());
-            Assert.Equal("$", Filters.ExtractUnit(StringValue.Create("$1"), FilterArguments.Empty, context).Result.ToStringValue());
+            Assert.Equal("in", Filters.ExtractUnit(StringValue.Create("12 in"), FilterArguments.Empty, context).Result.ToStringValue(context));
+            Assert.Equal("$", Filters.ExtractUnit(StringValue.Create("$1"), FilterArguments.Empty, context).Result.ToStringValue(context));
             Assert.True(Filters.ExtractUnit(StringValue.Create("1"), FilterArguments.Empty, context).Result.IsNil());
         }
     }

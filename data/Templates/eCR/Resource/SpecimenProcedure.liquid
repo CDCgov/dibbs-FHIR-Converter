@@ -11,13 +11,13 @@
                 This template converts the collection procedure into a Specimen. Include the
                 procedure ids so Entry References to that CDA procedure can find this resource.
             {% endcomment %}
-            {% assign ids = specimenIds | concat: procedureIds -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceSpecimenProcedure_ids = specimenIds | concat: procedureIds -%}
+            {% for id in resourceSpecimenProcedure_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
-        {% assign rels = specimenProc.entryRelationship | to_array %}
-        {% assign acts = rels | where: 'act' | map: 'act' %}
+        {% assign resourceSpecimenProcedure_rels = specimenProc.entryRelationship | to_array %}
+        {% assign acts = resourceSpecimenProcedure_rels | where: 'act' | map: 'act' %}
         {% comment %}
             NOTE: We are currently (potentially) not converting most data that comes through as
             specimen observations. These are essentially code/value pairs of LOINC codes describing
@@ -25,14 +25,15 @@
             don't know where they would go. As these come in, we should start to find homes for them
             in this resource.
         {% endcomment %}
-        {% assign obs = rels | where: 'observation' | map: 'observation' %}
+        {% assign resourceSpecimenProcedure_obs = resourceSpecimenProcedure_rels | where: 'observation' | map: 'observation' %}
 
-        {% assign rejectReason = obs | nested_where: 'templateId.root', '2.16.840.1.113883.10.20.22.4.420' | first %}
+        {% assign rejectReason = resourceSpecimenProcedure_obs | nested_where: 'templateId.root', '2.16.840.1.113883.10.20.22.4.420' | first %}
         {% if rejectReason %}
             "status": "unsatisfactory",
         {% endif %}
         "type": {
-            {% include 'DataType/CodeableConcept', CodeableConcept: specimenProc.participant.participantRole.playingEntity.code %}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: specimenProc.participant.participantRole.playingEntity.code %}
         },
         {% assign receivedTime = nil %}
         {% comment %} This is based on observed data and not per spec {% endcomment %}
@@ -42,7 +43,7 @@
         {% endif -%}
         {% comment %} specimen observations generally are a loinc code and value. This is a guess at
         what the spec-standard way of encoding received time is {% endcomment %}
-        {% assign receivedTimeObs = obs | nested_where: 'code.code', '63572-2' | first %}
+        {% assign receivedTimeObs = resourceSpecimenProcedure_obs | nested_where: 'code.code', '63572-2' | first %}
         {% if receivedTimeObs %}
             {% assign receivedTime = receivedTimeObs.value.value -%}
         {% endif %}
@@ -50,24 +51,26 @@
             "receivedTime": "{{ receivedTime | format_as_date_time }}",
         {% endif %}
         "collection": {
-            {% include 'Utils/EffectiveTime', timeType: "collected", effectiveTime: specimenProc.effectiveTime %}
+            {% include 'Utils/EffectiveTime' with specimenProc.effectiveTime as effectiveTime, timeType: "collected" %}
             "bodySite": {
-                {% include 'DataType/CodeableConcept', CodeableConcept: specimenProc.targetSiteCode %}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: specimenProc.targetSiteCode %}
             },
         },
         "condition": [
-        {% assign conditionObs = obs | nested_where: 'templateId.root', '2.16.840.1.113883.10.20.22.4.421' %}
+        {% assign conditionObs = resourceSpecimenProcedure_obs | nested_where: 'templateId.root', '2.16.840.1.113883.10.20.22.4.421' %}
         {% for ob in conditionObs %}
             {
-                {% include 'DataType/CodeableConcept', CodeableConcept: ob.value %}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: ob.value %}
             },
         {% endfor %}
         ],
         "note": [
         {% assign noteActs = acts | nested_where: 'templateId.root', '2.16.840.1.113883.10.20.22.4.64' %}
         {% for act in noteActs %}
-            {% assign refVal = act.text.reference.value | replace: '#', '' -%}
-            {% assign commentStr = text | find_inner_text_by_id: refVal -%}
+            {% assign resourceSpecimenProcedure_refVal = act.text.reference.value | replace: '#', '' -%}
+            {% assign commentStr = text | find_inner_text_by_id: resourceSpecimenProcedure_refVal -%}
             {
                 "text": {{ commentStr | clean_string_from_tabs }},
                 "time": "{{ act.author.time.value | format_as_date_time }}",

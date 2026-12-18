@@ -5,13 +5,14 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = specimen.specimenRole.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceSpecimen_ids = specimen.specimenRole.id | to_array -%}
+            {% for id in resourceSpecimen_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "type": {
-            {% include 'DataType/CodeableConcept', CodeableConcept: specimen.specimenRole.specimenPlayingEntity.code %}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: specimen.specimenRole.specimenPlayingEntity.code %}
         },
         {% assign quantity = specimen.specimenRole.specimenPlayingEntity.quantity | to_array | first  %}
         {% if quantity.value %}

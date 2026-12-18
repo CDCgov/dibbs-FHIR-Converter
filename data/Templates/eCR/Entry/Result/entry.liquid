@@ -1,19 +1,19 @@
-{% assign diagnosticId = entry.organizer | to_json_string | generate_uuid -%}
+{% assign entryResultEntry_diagnosticId = entry.organizer | to_json_string | generate_uuid -%}
 {% assign resultTranslations = entry.organizer.code.translation | to_array -%}
 {% if entry.organizer.code.code or resultTranslations.first -%}
-    {% include 'Resource/DiagnosticReport', diagnosticReport: entry.organizer, ID: diagnosticId -%}
-    {% include 'Reference/DiagnosticReport/Subject', ID: diagnosticId, REF: fullPatientId -%}
+    {% include 'Resource/DiagnosticReport' with entry.organizer as diagnosticReport, ID: entryResultEntry_diagnosticId -%}
+    {% include 'Reference/DiagnosticReport/Subject', ID: entryResultEntry_diagnosticId, REF: fullPatientId -%}
     {% if entry.organizer.performer -%}
         {% if entry.organizer.performer.assignedEntity.assignedPerson and entry.organizer.performer.assignedEntity.assignedPerson.name and entry.organizer.performer.assignedEntity.name.given._ -%}
-        {% evaluate performerId using 'Utils/GenerateId' obj: entry.organizer.performer.assignedEntity -%}
-        {% include 'Resource/Practitioner', practitioner: entry.organizer.performer.assignedEntity, ID: performerId -%}
-        {% assign fullPerformerId = performerId | prepend: 'Practitioner/' -%}
-        {% include 'Reference/DiagnosticReport/Performer', ID: diagnosticId, REF: fullPerformerId -%}
+        {% evaluate entryResultEntry_performerId using 'Utils/GenerateId' obj: entry.organizer.performer.assignedEntity -%}
+        {% include 'Resource/Practitioner' with entry.organizer.performer.assignedEntity as practitioner, ID: entryResultEntry_performerId -%}
+        {% assign entryResultEntry_fullPerformerId = entryResultEntry_performerId | prepend: 'Practitioner/' -%}
+        {% include 'Reference/DiagnosticReport/Performer', ID: entryResultEntry_diagnosticId, REF: entryResultEntry_fullPerformerId -%}
         {% elsif entry.organizer.performer.assignedEntity.representedOrganization and entry.organizer.performer.assignedEntity.representedOrganization.name._ -%}
-        {% assign performerId = entry.organizer.performer.assignedEntity.representedOrganization | to_json_string | generate_uuid -%}
-        {% include 'Resource/Organization', organization: entry.organizer.performer.assignedEntity.representedOrganization, ID: performerId -%}
-        {% assign fullPerformerId = performerId | prepend: 'Organization/' -%}
-        {% include 'Reference/DiagnosticReport/Performer', ID: diagnosticId, REF: fullPerformerId -%}
+        {% assign entryResultEntry_performerId = entry.organizer.performer.assignedEntity.representedOrganization | to_json_string | generate_uuid -%}
+        {% include 'Resource/Organization' with entry.organizer.performer.assignedEntity.representedOrganization as organization, ID: entryResultEntry_performerId -%}
+        {% assign entryResultEntry_fullPerformerId = entryResultEntry_performerId | prepend: 'Organization/' -%}
+        {% include 'Reference/DiagnosticReport/Performer', ID: entryResultEntry_diagnosticId, REF: entryResultEntry_fullPerformerId -%}
         {% endif -%}
     {% endif -%}
 
@@ -26,13 +26,13 @@
             {% assign fullSpecimenId = specimenId | prepend: 'Specimen/' -%}
             {% include 'Resource/SpecimenProcedure', ID: specimenId, specimenProc: component.procedure %}
             {% include 'Reference/Specimen/Subject', ID: specimenId, REF: fullPatientId -%}
-            {% include 'Reference/DiagnosticReport/Specimen', ID: diagnosticId, REF: fullSpecimenId %}
+            {% include 'Reference/DiagnosticReport/Specimen', ID: entryResultEntry_diagnosticId, REF: fullSpecimenId %}
         {% endif %}
     {% endfor %}
 
     {% comment %} From 2.16.840.1.113883.10.20.22.4.1:2023-05-01 {% endcomment %}
-    {% assign specs = entry.organizer.specimen | to_array  %}
-    {% for spec in specs %}
+    {% assign entryResultEntry_specs = entry.organizer.specimen | to_array  %}
+    {% for spec in entryResultEntry_specs %}
         {% assign specimenId = spec | to_json_string | generate_uuid -%}
         {% comment %} This specimen might have already been assigned an id via the specimen procedure, if it has, use it instead so they merge together {% endcomment %}
         {% assign matchingSpecProcComp = procComponents | nested_where: "procedure.participant.participantRole.id.extension", spec.specimenRole.id.extension | first %}
@@ -40,18 +40,18 @@
             {% assign specimenId = matchingSpecProcComp.procedure | to_json_string | generate_uuid -%}
         {% endif %}
         {% assign fullSpecimenId = specimenId | prepend: 'Specimen/' -%}
-        {% include 'Resource/Specimen', ID: specimenId, specimen: spec %}
+        {% include 'Resource/Specimen' with spec as specimen, ID: specimenId %}
         {% comment %} If a matching collection procedure was found, it will have already emitted these references above. {% endcomment %}
         {% if matchingSpecProcComp == nil or matchingSpecProcComp.procedure.code == nil or matchingSpecProcComp.procedure.code.nullFlavor %}
             {% include 'Reference/Specimen/Subject', ID: specimenId, REF: fullPatientId -%}
-            {% include 'Reference/DiagnosticReport/Specimen', ID: diagnosticId, REF: fullSpecimenId %}
+            {% include 'Reference/DiagnosticReport/Specimen', ID: entryResultEntry_diagnosticId, REF: fullSpecimenId %}
         {% endif %}
     {% endfor %}
 
-    {% assign comps = entry.organizer.component | to_array -%} 
-    {% for component in comps %}
+    {% assign entryResultEntry_comps = entry.organizer.component | to_array -%}
+    {% for component in entryResultEntry_comps %}
         {% if component.observation.templateId.root != "2.16.840.1.113883.10.20.22.4.418" %} {% comment %} Ignore Laboratory Result Status observations {% endcomment %}
-            {% include 'Entry/Result/entry_organizer_component', component: component, text: text, diagnosticId: diagnosticId %}
+            {% include 'Entry/Result/entry_organizer_component', component: component, text: text, diagnosticId: entryResultEntry_diagnosticId %}
         {% endif %}
     {% endfor %}
 {% endif -%}

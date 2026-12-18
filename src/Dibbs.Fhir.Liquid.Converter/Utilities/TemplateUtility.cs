@@ -32,8 +32,7 @@ namespace Dibbs.Fhir.Liquid.Converter.Utilities
                 // Existing templates use escaped backslashes in regular expressions.
                 AllowStringEscapeSequences = true,
             });
-            Parser.RegisteredTags["include"] = Parser.RegisteredTags["include"]
-                .Then<Statement>(static statement => new CompatibilityIncludeStatement((IncludeStatement)statement));
+
             Parser.RegisterParserTag(
                 "evaluate",
                 EvaluateParser.Parser,

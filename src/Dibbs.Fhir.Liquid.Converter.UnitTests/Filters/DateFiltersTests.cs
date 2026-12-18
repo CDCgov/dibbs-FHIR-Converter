@@ -238,7 +238,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         public void GivenAValidDataWithoutTimeZone_WhenAddHyphensDate_CorrectDateTimeShouldBeReturned(string input, string timeZoneHandling, DateTime inputDateTime)
         {
             var context = new TemplateContext();
-            var result = Filters.AddHyphensDate(StringValue.Create(input), new FilterArguments(StringValue.Create(timeZoneHandling)), context).Result.ToStringValue();
+            var result = Filters.AddHyphensDate(StringValue.Create(input), new FilterArguments(StringValue.Create(timeZoneHandling)), context).Result.ToStringValue(context);
             var dateTimeOffset = new DateTimeOffset(inputDateTime);
             var dateTimeString = dateTimeOffset.ToUniversalTime().ToString("yyyy-MM-dd");
             Assert.Contains(result, dateTimeString);
@@ -267,7 +267,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         public void GivenAValidDataWithoutTimeZone_WhenFormatAsDateTime_ConvertedDateTimeShouldBeReturned(string input, string timeZoneHandling, string expectedDateTime, DateTime inputDateTime)
         {
             var context = new TemplateContext();
-            var result = Filters.FormatAsDateTime(StringValue.Create(input), new FilterArguments(StringValue.Create(timeZoneHandling)), context).Result.ToStringValue();
+            var result = Filters.FormatAsDateTime(StringValue.Create(input), new FilterArguments(StringValue.Create(timeZoneHandling)), context).Result.ToStringValue(context);
             var dateTimeOffset = DateTimeOffset.Parse(result);
             dateTimeOffset = dateTimeOffset.AddHours(TimeZoneInfo.Local.GetUtcOffset(inputDateTime).TotalHours - 8);
             var dateTimeString = dateTimeOffset.ToString("yyyy-MM-ddTHH:mm:ssZ");
@@ -279,7 +279,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         public void GivenAValidData_WhenFormatAsDateTimeWithDefaultTimeZoneHandling_ConvertedDateTimeShouldBeReturned(string input, string expectedDateTime)
         {
             var context = new TemplateContext();
-            var result = Filters.FormatAsDateTime(StringValue.Create(input), new FilterArguments(), context).Result.ToStringValue();
+            var result = Filters.FormatAsDateTime(StringValue.Create(input), new FilterArguments(), context).Result.ToStringValue(context);
             Assert.Equal(expectedDateTime, result);
         }
 
@@ -316,26 +316,26 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             var context = new TemplateContext();
             // FHIR DateTime format
-            var dateTime = DateTime.Parse(Filters.Now(StringValue.Create(string.Empty), FilterArguments.Empty, context).Result.ToStringValue());
+            var dateTime = DateTime.Parse(Filters.Now(StringValue.Create(string.Empty), FilterArguments.Empty, context).Result.ToStringValue(context));
             Assert.True(dateTime.Year > 2020);
             Assert.True(dateTime.Month >= 1 && dateTime.Month < 13);
             Assert.True(dateTime.Day >= 1 && dateTime.Day < 32);
 
             // Standard DateTime format, "d" stands for short day pattern
-            var nowWithStandardFormat = Filters.Now(StringValue.Create(string.Empty), new FilterArguments(StringValue.Create("d")), context).Result.ToStringValue();
+            var nowWithStandardFormat = Filters.Now(StringValue.Create(string.Empty), new FilterArguments(StringValue.Create("d")), context).Result.ToStringValue(context);
             Assert.Contains("/", nowWithStandardFormat);
 
             // Customized DateTime format
             var days = new List<string> { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
-            var nowWithCustomizedFormat = Filters.Now(StringValue.Create(string.Empty), new FilterArguments(StringValue.Create("dddd, dd MMMM yyyy HH:mm:ss")), context).Result.ToStringValue();
+            var nowWithCustomizedFormat = Filters.Now(StringValue.Create(string.Empty), new FilterArguments(StringValue.Create("dddd, dd MMMM yyyy HH:mm:ss")), context).Result.ToStringValue(context);
             Assert.Contains(days, day => nowWithCustomizedFormat.StartsWith(day));
 
             // Null and empty format will lead to default format, which is short day with long time
-            dateTime = DateTime.Parse(Filters.Now(StringValue.Create(string.Empty), new FilterArguments(NilValue.Instance), context).Result.ToStringValue());
+            dateTime = DateTime.Parse(Filters.Now(StringValue.Create(string.Empty), new FilterArguments(NilValue.Instance), context).Result.ToStringValue(context));
             Assert.True(dateTime.Year > 2020);
             Assert.True(dateTime.Month >= 1 && dateTime.Month < 13);
             Assert.True(dateTime.Day >= 1 && dateTime.Day < 32);
-            dateTime = DateTime.Parse(Filters.Now(StringValue.Create(string.Empty), new FilterArguments(StringValue.Create(string.Empty)), context).Result.ToStringValue());
+            dateTime = DateTime.Parse(Filters.Now(StringValue.Create(string.Empty), new FilterArguments(StringValue.Create(string.Empty)), context).Result.ToStringValue(context));
             Assert.True(dateTime.Year > 2020);
             Assert.True(dateTime.Month >= 1 && dateTime.Month < 13);
             Assert.True(dateTime.Day >= 1 && dateTime.Day < 32);
@@ -352,16 +352,16 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             var inputParsed = new CcdaDataParser().Parse(inputStr) as IDictionary<string, object>;
             var expectedParsed = new CcdaDataParser().Parse(expectedStr) as IDictionary<string, object>;
             var expected = expectedParsed["effectiveTime"] as Dictionary<string, object>;
-            var actual = await Filters.FormatWidthAsPeriod(DictionaryValue.Create(inputParsed["effectiveTime"], new TemplateOptions()), FilterArguments.Empty, context) as DictionaryValue;
+            var actual = await Filters.FormatWidthAsPeriod(FluidValue.Create(inputParsed["effectiveTime"], context.Options), FilterArguments.Empty, context) as DictionaryValue;
 
             if (expected.ContainsKey("low")) {
-                Assert.Equal((expected["low"] as Dictionary<string, object>)["value"], ((actual.GetValueAsync("low", context).Result as DictionaryValue).GetValueAsync("value", context)).Result.ToStringValue());
+                Assert.Equal((expected["low"] as Dictionary<string, object>)["value"], ((actual.GetValueAsync("low", context).Result as DictionaryValue).GetValueAsync("value", context)).Result.ToStringValue(context));
             }
             if (expected.ContainsKey("high")) {
-                Assert.Equal((expected["high"] as Dictionary<string, object>)["value"], ((actual.GetValueAsync("high", context).Result as DictionaryValue).GetValueAsync("value", context)).Result.ToStringValue());
+                Assert.Equal((expected["high"] as Dictionary<string, object>)["value"], ((actual.GetValueAsync("high", context).Result as DictionaryValue).GetValueAsync("value", context)).Result.ToStringValue(context));
             }
             if (expected.ContainsKey("value")) {
-                Assert.Equal(expected["value"], (actual.GetValueAsync("value", context).Result.ToStringValue()));
+                Assert.Equal(expected["value"], (actual.GetValueAsync("value", context).Result.ToStringValue(context)));
             }
         }
 
@@ -371,7 +371,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             var context = new TemplateContext();
             var inputParsed = new CcdaDataParser().Parse(inputStr) as IDictionary<string, object>;
-            var exception = await Assert.ThrowsAsync<RenderException>(async () => await Filters.FormatWidthAsPeriod(DictionaryValue.Create(inputParsed["effectiveTime"], new TemplateOptions()), FilterArguments.Empty, context));
+            var exception = await Assert.ThrowsAsync<RenderException>(async () => await Filters.FormatWidthAsPeriod(FluidValue.Create(inputParsed["effectiveTime"], context.Options), FilterArguments.Empty, context));
             Assert.Equal(FhirConverterErrorCode.InvalidDateTimeFormat, exception.FhirConverterErrorCode);
         }
     }

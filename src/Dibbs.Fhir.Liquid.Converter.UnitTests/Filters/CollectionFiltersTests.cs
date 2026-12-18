@@ -33,7 +33,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
 
             Assert.Equal(0, (await Filters.ToArray(NilValue.Instance, FilterArguments.Empty, context) as ArrayValue).Values.Count);
             Assert.Equal(1, (await Filters.ToArray(NumberValue.Create(1), FilterArguments.Empty, context) as ArrayValue).Values.Count);
-            Assert.Equal(2, (await Filters.ToArray(ArrayValue.Create(new List<string> { null, string.Empty }, new TemplateOptions()), FilterArguments.Empty, context) as ArrayValue).Values.Count);
+            Assert.Equal(2, (await Filters.ToArray(FluidValue.Create(new List<string> { null, string.Empty }, context.Options), FilterArguments.Empty, context) as ArrayValue).Values.Count);
         }
 
         [Fact]
@@ -53,9 +53,9 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             context.SetValue("file_system", templateProvider.GetTemplateFileSystem());
 
             var collection = new List<object> { 1, 2, 3 };
-            Assert.Equal("1 ,2 ,3 ,", (await Filters.BatchRender(ArrayValue.Create(collection, new TemplateOptions()), new FilterArguments([StringValue.Create("foo"), StringValue.Create("i")]), context)).ToStringValue());
+            Assert.Equal("1 ,2 ,3 ,", (await Filters.BatchRender(FluidValue.Create(collection, context.Options), new FilterArguments([StringValue.Create("foo"), StringValue.Create("i")]), context)).ToStringValue(context));
             // Valid template file system but null collection
-            Assert.Equal(string.Empty, (await Filters.BatchRender(NilValue.Instance,  new FilterArguments([StringValue.Create("foo"), StringValue.Create("i")]), context)).ToStringValue());
+            Assert.Equal(string.Empty, (await Filters.BatchRender(NilValue.Instance,  new FilterArguments([StringValue.Create("foo"), StringValue.Create("i")]), context)).ToStringValue(context));
 
             // No template file system
             context = new TemplateContext(CultureInfo.InvariantCulture);
@@ -63,7 +63,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
             Assert.Equal(FhirConverterErrorCode.TemplateNotFound, exception.FhirConverterErrorCode);
 
             // Valid template file system but non-existing template
-            exception = await Assert.ThrowsAsync<RenderException>(async () => await Filters.BatchRender(ArrayValue.Create(collection, new TemplateOptions()), new FilterArguments([StringValue.Create("bar"), StringValue.Create("i")]), context));
+            exception = await Assert.ThrowsAsync<RenderException>(async () => await Filters.BatchRender(FluidValue.Create(collection, context.Options), new FilterArguments([StringValue.Create("bar"), StringValue.Create("i")]), context));
             Assert.Equal(FhirConverterErrorCode.TemplateNotFound, exception.FhirConverterErrorCode);
         }
 
@@ -88,7 +88,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             var context = new TemplateContext();
             var actual = await Filters.NestedWhere(
-              ArrayValue.Create(new object[] { new { test = "hi" }, new { test = "bye" } }, new TemplateOptions()),
+              FluidValue.Create(new object[] { new { test = "hi" }, new { test = "bye" } }, context.Options),
               new FilterArguments(StringValue.Create("test.path")), context) as ArrayValue;
             Assert.Equal(0, actual.Values.Count);
         }
@@ -116,10 +116,10 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                         { "path", "hi" } 
                     } 
                 } }];
-            var expected = ArrayValue.Create(expectedCollection, new TemplateOptions());
+            var expected = FluidValue.Create(expectedCollection, context.Options);
 
             var actual = await Filters.NestedWhere(
-              ArrayValue.Create(inputCollection, new TemplateOptions()),
+              FluidValue.Create(inputCollection, context.Options),
               new FilterArguments(StringValue.Create("test.path")), context) as ArrayValue;
             Assert.Equal(expected, actual);
         }
@@ -129,7 +129,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
         {
             var context = new TemplateContext();
             var actual = await Filters.NestedWhere(
-              ArrayValue.Create(new object[] { new { test = new { path = "hi" } }, new { test = "bye" } }, new TemplateOptions()),
+              FluidValue.Create(new object[] { new { test = new { path = "hi" } }, new { test = "bye" } }, context.Options),
               new FilterArguments(StringValue.Create("test.path"), StringValue.Create("other")), context) as ArrayValue;
             Assert.Equal(ArrayValue.Empty, actual);
         }
@@ -155,9 +155,9 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                                     } 
                                 } }];
 
-            var expected = ArrayValue.Create(expectedCollection, new TemplateOptions());
+            var expected = FluidValue.Create(expectedCollection, context.Options);
             var actual = await Filters.NestedWhere(
-              ArrayValue.Create(inputCollection, new TemplateOptions()),
+              FluidValue.Create(inputCollection, context.Options),
               new FilterArguments(StringValue.Create("test.path"), StringValue.Create("hi")), context) as ArrayValue;
             Assert.Equal(expected, actual);
         }
@@ -184,7 +184,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.FilterTests
                 }
             ];
             var actual = await Filters.NestedWhere(
-                ArrayValue.Create(inputCollection, new TemplateOptions()),
+                FluidValue.Create(inputCollection, context.Options),
                 new FilterArguments(StringValue.Create("test.path"), StringValue.Create("hi")), context) as ArrayValue;
             Assert.Equal(1, actual.Values.Count);
         }

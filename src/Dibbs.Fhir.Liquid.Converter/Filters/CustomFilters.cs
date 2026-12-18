@@ -45,7 +45,7 @@ namespace Dibbs.Fhir.Liquid.Converter
                 return NilValue.Instance;
             }
 
-            return StringValue.Create(MultispaceRegex().Replace(input.ToStringValue().Replace("\t", " "), " "));
+            return StringValue.Create(MultispaceRegex().Replace(input.ToStringValue(context).Replace("\t", " "), " "));
         }
 
         /// <summary>
@@ -64,7 +64,7 @@ namespace Dibbs.Fhir.Liquid.Converter
             }
 
             var json = await Fluid.Filters.MiscFilters.Json(input, arguments, context);
-            Console.WriteLine(json.ToStringValue());
+            Console.WriteLine(json.ToStringValue(context));
             return NilValue.Instance;
         }
 
@@ -112,7 +112,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The name associated with the specified LOINC code, or null if the code is not found in the dictionary.</returns>
         public static ValueTask<FluidValue> GetLoincName(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            return GetTerminology(input.ToStringValue(), LoincDict);
+            return GetTerminology(input.ToStringValue(context), LoincDict);
         }
 
         /// <summary>
@@ -124,7 +124,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The name associated with the specified Snomed code, or null if the code is not found in the dictionary.</returns>
         public static ValueTask<FluidValue> GetSnomedName(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            return GetTerminology(input.ToStringValue(), SnomedDict);
+            return GetTerminology(input.ToStringValue(context), SnomedDict);
         }
 
         /// <summary>
@@ -136,7 +136,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The name associated with the specified RxNorm code, or null if the code is not found in the dictionary.</returns>
         public static ValueTask<FluidValue> GetRxnormName(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            return GetTerminology(input.ToStringValue(), RxnormDict);
+            return GetTerminology(input.ToStringValue(context), RxnormDict);
         }
 
         /// <summary>
@@ -149,8 +149,8 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>A string with the content of the node with the specified ID, or nil if not found.</returns>
         public static ValueTask<FluidValue> FindInnerTextById(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var id = arguments.At(0).ToStringValue();
-            var xml = input.ToStringValue();
+            var id = arguments.At(0).ToStringValue(context);
+            var xml = input.ToStringValue(context);
 
             if (string.IsNullOrEmpty(id))
             {
@@ -278,7 +278,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>A number formatted as a string, with a leading 0 if it's a decimal, and up to 3 decimal places.</returns>
         public static ValueTask<FluidValue> FormatQuantity(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            IConvertible convert = input.ToStringValue();
+            IConvertible convert = input.ToStringValue(context);
             return StringValue.Create(convert.ToDouble(null).ToString("0.###"));
         }
 
@@ -296,7 +296,7 @@ namespace Dibbs.Fhir.Liquid.Converter
                 return NilValue.Instance;
             }
 
-            return await FindObjectByIdRecursive(input, arguments.At(0).ToStringValue(), context);
+            return await FindObjectByIdRecursive(input, arguments.At(0).ToStringValue(context), context);
         }
 
         /// <summary>
@@ -315,12 +315,12 @@ namespace Dibbs.Fhir.Liquid.Converter
 
             if (data is DictionaryValue dict)
             {
-                if ((await dict.GetValueAsync("ID", context)).ToStringValue() == id)
+                if ((await dict.GetValueAsync("ID", context)).ToStringValue(context) == id)
                 {
                     return dict;
                 }
 
-                foreach (var entry in dict.Enumerate(context))
+                await foreach (var entry in dict.EnumerateAsync(context))
                 {
                     // In Fluid, the enumerated DictionaryValue entries are ArrayValues with the format [StringValue Key, FluidValue Value]
                     var value = await (entry as ArrayValue).GetIndexAsync(NumberValue.Create(1), context);
@@ -333,7 +333,7 @@ namespace Dibbs.Fhir.Liquid.Converter
             }
             else if (data is ArrayValue array)
             {
-                foreach (var item in array.Enumerate(context))
+                foreach (var item in array.Values)
                 {
                     var found = await FindObjectByIdRecursive(item, id, context);
                     if (!found.IsNil())

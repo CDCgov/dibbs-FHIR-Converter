@@ -23,7 +23,7 @@ using Microsoft.Extensions.FileProviders;
 
 namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
 {
-    public class BaseRuleBasedFunctionalTests
+    public class BaseRuleBasedFunctionalTests : IDisposable
     {
 
         private static readonly int _maxRevealDepth = 1 << 7;
@@ -35,15 +35,18 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
         private readonly CcdaProcessor _ccdaProcessor;
 
         private readonly ITestOutputHelper _output;
-        private readonly IFileProvider fileProvider;
+        private readonly PhysicalFileProvider fileProvider;
 
         public BaseRuleBasedFunctionalTests(ITestOutputHelper output)
         {
             this._output = output;
 
-            _ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), TemplateUtility.TemplateOptions);
             fileProvider = new PhysicalFileProvider(Path.GetFullPath(Path.Combine(Constants.TemplateDirectory, "eCR")));
+            var options = TemplateUtility.CreateTemplateOptions(fileProvider);
+            _ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), options);
         }
+
+        public void Dispose() => fileProvider.Dispose();
 
         public static IEnumerable<object[]> GetCcdaRuleBasedTestCases()
         {
@@ -90,7 +93,7 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
 
         protected async Task ConvertAndValidatePatientCount(ITemplateProvider templateProvider, string templateName, string samplePath, string rootTemplate)
         {
-            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider, fileProvider));
+            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider));
             var patients = result.SelectTokens("$.entry[?(@.resource.resourceType == 'Patient')].resource.id");
 
             Assert.Equal(1, patients?.Count());
@@ -99,7 +102,7 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
         protected async Task ConvertAndValidateReferenceResourceId(ITemplateProvider templateProvider, string templateName, string samplePath, string rootTemplate)
         {
             HashSet<string> referenceResources = new HashSet<string>();
-            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider, fileProvider));
+            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider));
             var resources = result.SelectTokens("$.entry..resource");
 
             // Validate resource id uniqueness
@@ -121,7 +124,7 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
 
         protected async Task ConvertAndValidateNonemptyResource(ITemplateProvider templateProvider, string templateName, string samplePath, string rootTemplate)
         {
-            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider, fileProvider));
+            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider));
             var resources = result.SelectTokens("$.entry..resource");
             foreach (var resource in resources)
             {
@@ -133,7 +136,7 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
 
         protected async Task ConvertAndValidateNonidenticalResources(ITemplateProvider templateProvider, string templateName, string samplePath, string rootTemplate)
         {
-            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider, fileProvider));
+            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider));
             var resourceIds = result.SelectTokens("$.entry..resource.id");
             var uniqueResourceIds = resourceIds.Select(Convert.ToString).Distinct();
             Assert.Equal(uniqueResourceIds.Count(), resourceIds.Count());
@@ -166,7 +169,7 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
 
         protected async Task ConvertAndValidatePassFhirParser(ITemplateProvider templateProvider, string templateName, string samplePath, string rootTemplate)
         {
-            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider, fileProvider));
+            var result = JObject.Parse(_ccdaProcessor.Convert(await File.ReadAllTextAsync(samplePath, Encoding.UTF8), rootTemplate, templateName, templateProvider));
             var jsonResult = JsonConvert.SerializeObject(result, Formatting.Indented);
             try
             {

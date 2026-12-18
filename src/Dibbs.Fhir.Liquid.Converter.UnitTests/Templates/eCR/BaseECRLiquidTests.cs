@@ -28,15 +28,8 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests
 
         static BaseECRLiquidTests()
         {
-            var options = new TemplateOptions();
             var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TestConstants.ECRTemplateDirectory));
-            options.FileProvider = fileProvider;
-
-            // This is necessary so that we can access child objects from context
-            options.MemberAccessStrategy = new UnsafeMemberAccessStrategy();
-            TemplateUtility.AddFilters(options);
-
-            templateOptions = options;
+            templateOptions = TemplateUtility.CreateTemplateOptions(fileProvider);
 
             // Set up the context
             templateProvider = new TemplateProvider(
@@ -93,7 +86,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests
             {
                 Console.WriteLine(ex);
             }
-            return (await Filters.CleanStringFromTabs(StringValue.Create(actualContent), FilterArguments.Empty, context)).ToStringValue();
+            return (await Filters.CleanStringFromTabs(StringValue.Create(actualContent), FilterArguments.Empty, context)).ToStringValue(context);
         }
 
         /// <summary>

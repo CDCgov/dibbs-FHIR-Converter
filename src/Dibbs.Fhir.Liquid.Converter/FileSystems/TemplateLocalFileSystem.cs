@@ -38,7 +38,7 @@ namespace Dibbs.Fhir.Liquid.Converter.FileSystems
 
         public IFluidTemplate GetTemplate(TemplateContext context, string templateName)
         {
-            var templateKey = context.GetValue(templateName).ToStringValue();
+            var templateKey = context.GetValue(templateName).ToStringValue(context);
             if (templateKey == null)
             {
                 throw new RenderException(FhirConverterErrorCode.TemplateNotFound, string.Format(Resources.TemplateNotFound, templateName));

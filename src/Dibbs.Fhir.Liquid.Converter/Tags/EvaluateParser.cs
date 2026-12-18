@@ -34,7 +34,7 @@ namespace Dibbs.Fhir.Liquid.Converter
 
         private static Parser<string> FluidIdentifier()
         {
-            return SkipWhiteSpace(new IdentifierParser()).Then(x => x.ToString());
+            return SkipWhiteSpace(IdentifierParser.Create()).Then(x => x.ToString());
         }
 
         private static Parser<KeyValuePair<string, Expression>> Argument()

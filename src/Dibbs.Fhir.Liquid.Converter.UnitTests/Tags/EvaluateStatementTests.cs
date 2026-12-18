@@ -53,8 +53,8 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.Tags
             });
 
             context.SetValue("file_system", fileSystem);
-            var result = await evaluateStatement.WriteToAsync(new StringWriter(), HtmlEncoder.Default, context);
-            Assert.Equal("id_foobar", context.GetValue("id").ToStringValue());
+            var result = await evaluateStatement.WriteToAsync(TextWriter.Null, HtmlEncoder.Default, context);
+            Assert.Equal("id_foobar", context.GetValue("id").ToStringValue(context));
             Assert.Equal(Completion.Normal, result);
         }
 
@@ -66,7 +66,7 @@ namespace Dibbs.Fhir.Liquid.Converter.UnitTests.Tags
             var fileSystem = new MemoryFileSystem(new List<Dictionary<string, IFluidTemplate>>());
             context.SetValue("file_system", fileSystem);
             
-            await Assert.ThrowsAsync<RenderException>(async () => await evaluateStatement.WriteToAsync(new StringWriter(), HtmlEncoder.Default, context));
+            await Assert.ThrowsAsync<RenderException>(async () => await evaluateStatement.WriteToAsync(TextWriter.Null, HtmlEncoder.Default, context));
         }
     }
 }

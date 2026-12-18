@@ -36,12 +36,13 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
         public void GivenCcdaMessageForTimezoneTesting_WhenConvert_ExpectedResultShouldBeReturned()
         {
             var inputFile = Path.Combine(Constants.TestDataDirectory, "TimezoneHandling", "Input", "CcdaTestTimezoneInput.ccda");
-            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), TemplateUtility.TemplateOptions);
             var templateDirectory = Path.Join(Constants.TestDataDirectory, "TimezoneHandling", "Template");
-            var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TemplateUtility.TemplateDirectory));
+            using var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TemplateUtility.TemplateDirectory));
+            var options = TemplateUtility.CreateTemplateOptions(fileProvider);
+            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), options);
 
             var inputContent = File.ReadAllText(inputFile);
-            var actualContent = ccdaProcessor.Convert(inputContent, "CcdaTestTimezoneTemplate", templateDirectory, new TemplateProvider(templateDirectory), fileProvider);
+            var actualContent = ccdaProcessor.Convert(inputContent, "CcdaTestTimezoneTemplate", templateDirectory, new TemplateProvider(templateDirectory));
 
             var actualObject = JsonConvert.DeserializeObject<Dictionary<string, string>>(actualContent);
 
@@ -69,12 +70,13 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
             const string entryReferenceUrl = "https://github.com/CDCgov/dibbs-FHIR-Converter/StructureDefinition/cda-entry-reference";
             var templateDirectory = Path.Join(AppDomain.CurrentDomain.BaseDirectory, Constants.TemplateDirectory, "eCR");
             var templateProvider = new TemplateProvider(templateDirectory);
-            var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TemplateUtility.TemplateDirectory));
+            using var fileProvider = new PhysicalFileProvider(Path.GetFullPath(TemplateUtility.TemplateDirectory));
+            var options = TemplateUtility.CreateTemplateOptions(fileProvider);
+            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), options);
             var inputFile = Path.Join(Constants.SampleDataDirectory, "eCR", "eCR_RR_combined_3_1.xml");
             var cdaDocument = EcrProcessor.ResolveReferences(XDocument.Parse(File.ReadAllText(inputFile)));
-            var processor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), TemplateUtility.TemplateOptions);
 
-            var converted = processor.Convert(cdaDocument.ToString(), "EICR", TemplateUtility.TemplateDirectory, templateProvider, fileProvider);
+            var converted = ccdaProcessor.Convert(cdaDocument.ToString(), "EICR", TemplateUtility.TemplateDirectory, templateProvider);
             var bundle = JObject.Parse(converted);
             var resources = bundle["entry"]?.Select(entry => entry["resource"]).OfType<JObject>().ToList() ?? new List<JObject>();
             var entryReferences = resources
@@ -115,11 +117,13 @@ namespace Dibbs.Fhir.Liquid.Converter.FunctionalTests
         [Fact]
         public void GivenAnInvalidTemplate_WhenConverting_ExceptionsShouldBeThrown()
         {
-            var templateOptions = new TemplateOptions();
-            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), templateOptions);
-            var fileProvider = new PhysicalFileProvider(Path.GetFullPath(Constants.TestTemplatesDirectory));
+            using var fileProvider = new PhysicalFileProvider(Path.GetFullPath(Constants.TestTemplatesDirectory));
+            var options = new TemplateOptionsBuilder()
+                .WithFileProvider(new FileProviderTemplateFileProvider(fileProvider))
+                .Build();
+            var ccdaProcessor = new CcdaProcessor(FhirConverterLogging.CreateLogger<CcdaProcessor>(), options);
 
-            var exception = Assert.Throws<RenderException>(() => ccdaProcessor.Convert(@"<ClinicalDocument></ClinicalDocument>", "NestingTooDeepTemplate", TemplateUtility.TemplateDirectory, new TemplateProvider(Constants.TestTemplatesDirectory), fileProvider));
+            var exception = Assert.Throws<RenderException>(() => ccdaProcessor.Convert(@"<ClinicalDocument></ClinicalDocument>", "NestingTooDeepTemplate", TemplateUtility.TemplateDirectory, new TemplateProvider(Constants.TestTemplatesDirectory)));
             Assert.True(exception.InnerException is InvalidOperationException);
         }
     }

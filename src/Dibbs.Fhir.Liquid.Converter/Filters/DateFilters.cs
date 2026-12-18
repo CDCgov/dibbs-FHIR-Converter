@@ -40,9 +40,9 @@ namespace Dibbs.Fhir.Liquid.Converter
             }
         }
 
-        private static FluidValue ConvertStringToDateTime(FluidValue input, string inputTzHandling, bool convertToDate = false)
+        private static FluidValue ConvertStringToDateTime(FluidValue input, string inputTzHandling, TemplateContext context, bool convertToDate = false)
         {
-            var inputString = input.ToStringValue();
+            var inputString = input.ToStringValue(context);
             if (string.IsNullOrEmpty(inputString))
             {
                 return input;
@@ -71,8 +71,8 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The input date with hyphens added</returns>
         public static ValueTask<FluidValue> AddHyphensDate(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var timeZonehandling = arguments.At(0).ToStringValue();
-            return ConvertStringToDateTime(input, timeZonehandling, true);
+            var timeZonehandling = arguments.At(0).ToStringValue(context);
+            return ConvertStringToDateTime(input, timeZonehandling, context, true);
         }
 
         /// <summary>
@@ -87,8 +87,8 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The input date in a valid FHIR datetime format</returns>
         public static ValueTask<FluidValue> FormatAsDateTime(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var timeZonehandling = arguments.At(0).ToStringValue();
-            return ConvertStringToDateTime(input, timeZonehandling);
+            var timeZonehandling = arguments.At(0).ToStringValue(context);
+            return ConvertStringToDateTime(input, timeZonehandling, context);
         }
 
         /// <summary>
@@ -101,7 +101,7 @@ namespace Dibbs.Fhir.Liquid.Converter
         /// <returns>The current datetime</returns>
         public static ValueTask<FluidValue> Now(FluidValue input, FilterArguments arguments, TemplateContext context)
         {
-            var format = arguments.At(0).ToStringValue();
+            var format = arguments.At(0).ToStringValue(context);
             if (string.IsNullOrEmpty(format))
             {
                 format = "yyyy-MM-ddTHH:mm:ss.FFFZ";
@@ -140,14 +140,14 @@ namespace Dibbs.Fhir.Liquid.Converter
             if (!high.IsNil())
             {
                 var highDateObj = high as DictionaryValue;
-                var highDateStr = (await highDateObj.GetValueAsync("value", context)).ToStringValue();
+                var highDateStr = (await highDateObj.GetValueAsync("value", context)).ToStringValue(context);
                 highDate = ParsePartialDate(highDateStr, DateTimeType.Hl7v2);
                 lowDate = await AddWidthToDate(highDate, -1, width as DictionaryValue, context);
             }
             else if (!low.IsNil())
             {
                 var lowDateObj = low as DictionaryValue;
-                var lowDateStr = (await lowDateObj.GetValueAsync("value", context)).ToStringValue();
+                var lowDateStr = (await lowDateObj.GetValueAsync("value", context)).ToStringValue(context);
                 lowDate = ParsePartialDate(lowDateStr, DateTimeType.Hl7v2);
                 highDate = await AddWidthToDate(lowDate, 1, width as DictionaryValue, context);
             }
@@ -191,8 +191,8 @@ namespace Dibbs.Fhir.Liquid.Converter
                     $"Invalid datetime width: no value");
             }
 
-            var widthUnit = unit.ToStringValue().ToLower();
-            var widthValue = int.Parse(value.ToStringValue());
+            var widthUnit = unit.ToStringValue(context).ToLower();
+            var widthValue = int.Parse(value.ToStringValue(context));
             var date = origDate.Copy();
 
             if (widthUnit.StartsWith('s'))

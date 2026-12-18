@@ -11,7 +11,6 @@ using Dibbs.Fhir.Liquid.Converter.OutputProcessors;
 using Dibbs.Fhir.Liquid.Converter.Utilities;
 using EnsureThat;
 using Fluid;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -31,19 +30,18 @@ namespace Dibbs.Fhir.Liquid.Converter.Processors
 
         protected virtual string DefaultRootTemplateParentPath { get; set; }
 
-        protected virtual TemplateOptions TemplateOptions { get; set; }
+        protected virtual TemplateOptions TemplateOptions { get; init; }
 
-        public string Convert(string data, string rootTemplate, string templatesPath, ITemplateProvider templateProvider, IFileProvider fileProvider)
+        public string Convert(string data, string rootTemplate, string templatesPath, ITemplateProvider templateProvider)
         {
-            string result = InternalConvert(data, rootTemplate, templatesPath, templateProvider, fileProvider);
+            string result = InternalConvert(data, rootTemplate, templatesPath, templateProvider);
             return result;
         }
 
-        protected abstract string InternalConvert(string data, string rootTemplate, string templatesPath, ITemplateProvider templateProvider, IFileProvider fileProvider);
+        protected abstract string InternalConvert(string data, string rootTemplate, string templatesPath, ITemplateProvider templateProvider);
 
-        protected virtual TemplateContext CreateContext(ITemplateProvider templateProvider, IDictionary<string, object> data, string rootTemplate, IFileProvider fileProvider)
+        protected virtual TemplateContext CreateContext(ITemplateProvider templateProvider, IDictionary<string, object> data, string rootTemplate)
         {
-            TemplateOptions.FileProvider = fileProvider;
             var context = new TemplateContext(data, TemplateOptions);
 
             // Used later for batch rendering since TemplateFileSystem handles caching for us
@@ -54,7 +52,7 @@ namespace Dibbs.Fhir.Liquid.Converter.Processors
             return context;
         }
 
-        protected string InternalConvertFromObject(object data, string rootTemplate, string templatesPath, ITemplateProvider templateProvider, IFileProvider fileProvider)
+        protected string InternalConvertFromObject(object data, string rootTemplate, string templatesPath, ITemplateProvider templateProvider)
         {
             if (string.IsNullOrEmpty(rootTemplate))
             {
@@ -75,7 +73,7 @@ namespace Dibbs.Fhir.Liquid.Converter.Processors
             }
 
             var dictionary = new Dictionary<string, object> { { DataKey, data } };
-            var context = CreateContext(templateProvider, dictionary, rootTemplate, fileProvider);
+            var context = CreateContext(templateProvider, dictionary, rootTemplate);
             string rawResult = RenderTemplates(template, context);
             JObject result = PostProcessor.Process(rawResult);
 

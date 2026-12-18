@@ -10,5 +10,5 @@
 {% endif -%}
 
 {% if entry.procedure -%}
-    {% include 'Entry/Procedure/entry', entry: entry %}
+    {% include 'Entry/Procedure/entry' with entry as entry %}
 {% endif -%}

@@ -12,9 +12,9 @@
         },
         "identifier":
         [
-            {% assign ids = observationEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservationPregnancyStatus_ids = observationEntry.id | to_array -%}
+            {% for id in resourceObservationPregnancyStatus_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "category":
@@ -47,23 +47,24 @@
                 }
             ]
         },
-        {% include 'Utils/EffectiveTime', effectiveTime: observationEntry.effectiveTime %}
+        {% include 'Utils/EffectiveTime' with observationEntry.effectiveTime as effectiveTime %}
         {% include 'Utils/ValueHelper', value: observationEntry.value, origText: text._innerText -%}
         "method": {
-            {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.methodCode %}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: observationEntry.methodCode %}
         },
         "note": [
         {% if observationEntry.entryRelationship %}
-            {% assign entryRelationships = observationEntry.entryRelationship | to_array %}
-            {% for entry in entryRelationships %}
+            {% assign resourceObservationPregnancyStatus_entryRelationships = observationEntry.entryRelationship | to_array %}
+            {% for entry in resourceObservationPregnancyStatus_entryRelationships %}
                 {% if entry.observation.entryRelationship.act %}
-                    {% assign act = entry.observation.entryRelationship.act %}
+                    {% assign resourceObservationPregnancyStatus_act = entry.observation.entryRelationship.act %}
                     {%  comment %} Template id: 2.16.840.1.113883.10.20.22.4.64 is for Comment Activity {% endcomment %}
-                    {% if act.templateId.root == "2.16.840.1.113883.10.20.22.4.64" and act.text.reference.value -%}
-                        {% assign obsRefVal = act.text.reference.value | replace: '#', '' -%}
-                        {% assign noteString = text._innerText | find_inner_text_by_id: obsRefVal -%}
+                    {% if resourceObservationPregnancyStatus_act.templateId.root == "2.16.840.1.113883.10.20.22.4.64" and resourceObservationPregnancyStatus_act.text.reference.value -%}
+                        {% assign resourceObservationPregnancyStatus_obsRefVal = resourceObservationPregnancyStatus_act.text.reference.value | replace: '#', '' -%}
+                        {% assign resourceObservationPregnancyStatus_noteString = text._innerText | find_inner_text_by_id: resourceObservationPregnancyStatus_obsRefVal -%}
                         {
-                            "text": "{{ noteString | clean_string_from_tabs }}"
+                            "text": "{{ resourceObservationPregnancyStatus_noteString | clean_string_from_tabs }}"
                         },
                     {% endif %}
                 {% endif %}
@@ -71,11 +72,11 @@
         {% endif %}
         ],
         "component" : [
-            {% assign obsRelationships = observationEntry.entryRelationship | to_array -%}
-            {% for obsRelation in obsRelationships -%}
-            {% assign templateIdString = obsRelation.observation.templateId.root -%}
+            {% assign resourceObservationPregnancyStatus_obsRelationships = observationEntry.entryRelationship | to_array -%}
+            {% for obsRelation in resourceObservationPregnancyStatus_obsRelationships -%}
+            {% assign resourceObservationPregnancyStatus_templateIdString = obsRelation.observation.templateId.root -%}
             {% comment %} Estimated Gestational Age of Pregnancy (2.16.840.1.113883.10.20.22.4.280), Estimated Date of Delivery (2.16.840.1.113883.10.20.22.4.297 or 2.16.840.1.113883.10.20.15.3.1) {% endcomment %}
-            {% if templateIdString == '2.16.840.1.113883.10.20.22.4.280' or templateIdString == '2.16.840.1.113883.10.20.22.4.297' or templateIdString == '2.16.840.1.113883.10.20.15.3.1' -%}
+            {% if resourceObservationPregnancyStatus_templateIdString == '2.16.840.1.113883.10.20.22.4.280' or resourceObservationPregnancyStatus_templateIdString == '2.16.840.1.113883.10.20.22.4.297' or resourceObservationPregnancyStatus_templateIdString == '2.16.840.1.113883.10.20.15.3.1' -%}
             {
                 "extension": [
                     {% if obsRelation.observation.effectiveTime -%}
@@ -86,7 +87,8 @@
                     {% endif -%}
                 ],
                 "code": {
-                    {% include 'DataType/CodeableConcept', CodeableConcept: obsRelation.observation.code -%}
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: obsRelation.observation.code -%}
                 },
                 {% include 'Utils/ValueHelper', value: obsRelation.observation.value, origText: text._innerText -%}
             },

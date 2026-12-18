@@ -5,8 +5,9 @@
         "id":"{{ ID }}",
         "type":
         {
-            {% assign codes = documentReference.ClinicalDocument.code | to_array -%}
-            {% include 'DataType/CodeableConcept', CodeableConcept: codes.first -%}
+            {% assign resourceDocumentReference_codes = documentReference.ClinicalDocument.code | to_array -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: resourceDocumentReference_codes.first -%}
         },
         "date":"{{ "" | now }}",
         "status":"current",

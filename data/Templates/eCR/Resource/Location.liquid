@@ -10,10 +10,10 @@
         },
         "identifier":
         [
-            {% assign ids = location.id | to_array -%}
-            {% if ids != empty -%}
-                {% for id in ids -%}
-                    {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceLocation_ids = location.id | to_array -%}
+            {% if resourceLocation_ids != empty -%}
+                {% for id in resourceLocation_ids -%}
+                    {% include 'DataType/Identifier' with id as Identifier -%}
                 {% endfor -%}
             {% else %}
                 {
@@ -35,20 +35,20 @@
         {% endif %}
 
         "address": {
-            {% include 'DataType/Address', Address: location.addr -%}
+            {% include 'DataType/Address' with location.addr as Address -%}
             {% if location.addr.city._ == nil %}
                 "_city": {
                     "extension": [
-                        {% assign nfCity = location.addr.city.nullFlavor | default: location.addr.nullFlavor | default: "unknown" %}
-                        {%- include 'Extension/DataAbsentReason', nullFlavor: nfCity -%}
+                        {% assign resourceLocation_nfCity = location.addr.city.nullFlavor | default: location.addr.nullFlavor | default: "unknown" %}
+                        {%- include 'Extension/DataAbsentReason', nullFlavor: resourceLocation_nfCity -%}
                     ]
                 },
             {% endif %}
             {% if location.addr.state._ == nil %}
                 "_state": {
                     "extension": [
-                        {% assign nfState = location.addr.state.nullFlavor | default: location.addr.nullFlavor | default: "unknown" %}
-                        {%- include 'Extension/DataAbsentReason', nullFlavor: nfState -%}
+                        {% assign resourceLocation_nfState = location.addr.state.nullFlavor | default: location.addr.nullFlavor | default: "unknown" %}
+                        {%- include 'Extension/DataAbsentReason', nullFlavor: resourceLocation_nfState -%}
                     ]
                 },
             {% endif %}
@@ -56,16 +56,17 @@
 
         "telecom":
         [
-            {% assign telecoms = location.telecom | to_array -%}
-            {% for telecom in telecoms -%}
-            { {% include 'DataType/ContactPoint', ContactPoint: telecom -%} },
+            {% assign resourceLocation_telecoms = location.telecom | to_array -%}
+            {% for telecom in resourceLocation_telecoms -%}
+            { {% include 'DataType/ContactPoint' with telecom as ContactPoint -%} },
             {% endfor -%}
         ],
         "type":
         [
-            {% assign codes = location.code | to_array -%}
-            {% for code in codes -%}
-            { {% include 'DataType/CodeableConcept', CodeableConcept: code, minCardinality: 1, nullFlavor: code.nullFlavor -%} },
+            {% assign resourceLocation_codes = location.code | to_array -%}
+            {% for code in resourceLocation_codes -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            { {% include 'DataType/CodeableConcept' with 1 as minCardinality, CodeableConcept: code, nullFlavor: code.nullFlavor -%} },
             {% endfor -%}
         ],
     },

@@ -1,7 +1,7 @@
 {%- comment -%} See https://hl7.org/fhir/us/ecr/2.1.2/StructureDefinition-eicr-composition.html for finding the corresponding LOINC code for a Composition section {%- endcomment -%}
 
-{%- assign code = id | default: "" -%}
-{%- assign display = "" -%}
+{%- assign valueSetCompositionSectionCode_code = id | default: "" -%}
+{%- assign valueSetCompositionSectionCode_display = "" -%}
     {%- case id -%}
         {%- when "2.16.840.1.113883.10.20.22.2.12" -%} {% comment %} Reason for Visit {% endcomment %}
             "code": "29299-5",

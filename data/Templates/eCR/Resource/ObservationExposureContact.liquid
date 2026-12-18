@@ -12,13 +12,14 @@
         },
         "identifier":
         [
-            {% assign ids = observationEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservationExposureContact_ids = observationEntry.id | to_array -%}
+            {% for id in resourceObservationExposureContact_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "code" : {
-            {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.code %}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: observationEntry.code %}
         },
         "status":
              {% if observationEntry.statusCode._ -%}
@@ -36,7 +37,7 @@
                 ]
             }
         ],
-        {% include 'Utils/EffectiveTime', effectiveTime: observationEntry.effectiveTime %}
+        {% include 'Utils/EffectiveTime' with observationEntry.effectiveTime as effectiveTime %}
         {% include 'Utils/ValueHelper', value: observationEntry.value %}
         "component": [
             {% assign agents = observationEntry.participant | to_array | where: "typeCode", "CSM" %}
@@ -57,11 +58,11 @@
             {% endfor %}
         ],
         "extension": [
-            {% assign  locs = observationEntry.participant | to_array | where: "typeCode", "LOC" %}
-            {% for loc in locs %}
+            {% assign  resourceObservationExposureContact_locs = observationEntry.participant | to_array | where: "typeCode", "LOC" %}
+            {% for loc in resourceObservationExposureContact_locs %}
                 {
                     "url": "http://hl7.org/fhir/us/ecr/StructureDefinition/us-ph-address-extension",
-                    "valueAddress": { {% include 'DataType/Address', Address: loc.participantRole.addr %} }
+                    "valueAddress": { {% include 'DataType/Address' with loc.participantRole.addr as Address %} }
                 },
             {% endfor %}
         ],

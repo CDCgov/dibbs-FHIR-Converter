@@ -12,9 +12,9 @@
         },
         "identifier":
         [
-            {% assign ids = observationEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservationPregnancyIntent_ids = observationEntry.id | to_array -%}
+            {% for id in resourceObservationPregnancyIntent_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "category":
@@ -40,7 +40,7 @@
                 }
             ]
         },
-        {% include 'Utils/EffectiveTime', effectiveTime: observationEntry.effectiveTime %}
+        {% include 'Utils/EffectiveTime' with observationEntry.effectiveTime as effectiveTime %}
         {% include 'Utils/ValueHelper', value: observationEntry.value -%}
     },
 },

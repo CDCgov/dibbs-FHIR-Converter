@@ -6,14 +6,14 @@
 {% comment %} If encounter has same ID as encompassing encounter, don't create Encounter resource (duplicate) {% endcomment %}
 {% if entry.encounter.id.extension != encompassingEncounterId.extension or entry.encounter.id.root != encompassingEncounterId.root %}
     {% assign encounterId = entry | to_json_string | generate_uuid -%}
-    {% include 'Resource/Encounter', encounter: entry.encounter, ID: encounterId -%}
+    {% include 'Resource/Encounter' with entry.encounter as encounter, ID: encounterId -%}
     {% include 'Reference/Encounter/Subject', ID: encounterId, REF: fullPatientId -%}
 {% endif %}
 
 {% if entry.encounter.performer.assignedEntity -%}
     {% assign entity = entry.encounter.performer.assignedEntity %}
     {% assign practitionerEncPerfId = entity | to_json_string | generate_uuid -%}
-    {% include 'Resource/Practitioner', practitioner: entity, ID: practitionerEncPerfId -%}
+    {% include 'Resource/Practitioner' with entity as practitioner, ID: practitionerEncPerfId -%}
     {% assign fullPractitionerEncPerfId = practitionerEncPerfId | prepend: 'Practitioner/' -%}
     {% if encounterId == nil %}
         {% assign encounterId = encompassingEncounter | to_json_string | generate_uuid %}

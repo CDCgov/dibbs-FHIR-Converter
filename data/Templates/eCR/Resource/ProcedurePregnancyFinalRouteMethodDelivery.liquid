@@ -12,7 +12,7 @@
         },
         "identifier":
         [
-            {% include 'DataType/Identifier', Identifier: procedureEntry.id -%}
+            {% include 'DataType/Identifier' with procedureEntry.id as Identifier -%}
         ],
         "category":
         {
@@ -25,7 +25,8 @@
             ]
         },
         "status":"{{ procedureEntry.statusCode.code | get_property: 'ValueSet/EventStatus' }}",
-        "code": { {% include 'DataType/CodeableConcept', CodeableConcept: procedureEntry.code -%} },
-        {% include 'Utils/EffectiveTime', effectiveTime: procedureEntry.effectiveTime, timeType: "performed" %}
+        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+        "code": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: procedureEntry.code -%} },
+        {% include 'Utils/EffectiveTime' with procedureEntry.effectiveTime as effectiveTime, timeType: "performed" %}
     },
 },

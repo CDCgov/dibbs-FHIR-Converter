@@ -1,7 +1,7 @@
 {% if relationship.supply -%}
     {% assign medicationRequestId = relationship.supply | to_json_string | generate_uuid -%}
     {% assign fullMedicationRequestId = medicationRequestId | prepend: 'MedicationRequest/' %}
-    {% include 'Resource/MedicationRequest', medicationRequest: relationship.supply, ID: medicationRequestId, intent: "order" -%}
+    {% include 'Resource/MedicationRequest' with relationship.supply as medicationRequest, ID: medicationRequestId, intent: "order" -%}
     {% include 'Reference/MedicationRequest/Subject', ID: medicationRequestId, REF: fullPatientId -%}
     {% include 'Reference/MedicationRequest/MedicationReference', ID: medicationRequestId, REF: fullMedicationId -%}
     {% include 'Reference/MedicationStatement/BasedOn', ID: medicationStatementId, REF: fullMedicationRequestId -%}
@@ -9,7 +9,7 @@
 
 {% if relationship.supply.author.assignedAuthor -%}
     {% evaluate practitionerMedId using 'Utils/GenerateId' obj: relationship.supply.author.assignedAuthor -%}
-    {% include 'Resource/Practitioner', practitioner: relationship.supply.author.assignedAuthor, ID: practitionerMedId -%}
+    {% include 'Resource/Practitioner' with relationship.supply.author.assignedAuthor as practitioner, ID: practitionerMedId -%}
     {% assign fullPractitionerMedId = practitionerMedId | prepend: 'Practitioner/' -%}
     {% include 'Reference/MedicationRequest/Requester', ID: medicationRequestId, REF: fullPractitionerMedId -%}
 {% endif -%}

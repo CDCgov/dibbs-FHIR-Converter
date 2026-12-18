@@ -4,7 +4,7 @@
 
 {% if entry.observation.author.assignedAuthor -%}
     {% evaluate practitionerNutrId using 'Utils/GenerateId' obj: entry.observation.author.assignedAuthor -%}
-    {% include 'Resource/Practitioner', practitioner: entry.observation.author.assignedAuthor, ID: practitionerNutrId -%}
+    {% include 'Resource/Practitioner' with entry.observation.author.assignedAuthor as practitioner, ID: practitionerNutrId -%}
     {% assign fullPractitionerNutrId = practitionerNutrId | prepend: 'Practitioner/' -%}
     {% include 'Reference/Observation/Performer', ID: observationId, REF: fullPractitionerNutrId -%}
 {% endif -%}

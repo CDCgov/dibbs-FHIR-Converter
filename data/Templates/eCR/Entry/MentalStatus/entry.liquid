@@ -5,7 +5,7 @@
 
     {% if entry.observation.author.assignedAuthor -%}
         {% evaluate practitionerMentalAuthId using 'Utils/GenerateId' obj: entry.observation.author.assignedAuthor -%}
-        {% include 'Resource/Practitioner', practitioner: entry.observation.author.assignedAuthor, ID: practitionerMentalAuthId -%}
+        {% include 'Resource/Practitioner' with entry.observation.author.assignedAuthor as practitioner, ID: practitionerMentalAuthId -%}
         {% assign fullPractitionerMentalAuthId = practitionerMentalAuthId | prepend: 'Practitioner/' -%}
         {% include 'Reference/Observation/Performer', ID: observationId, REF: fullPractitionerMentalAuthId -%}
     {% endif -%}

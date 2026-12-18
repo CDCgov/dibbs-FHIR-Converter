@@ -4,7 +4,7 @@
     {% assign _effectiveTime = effectiveTime | format_width_as_period %}
 {% endif %}
 {% if _effectiveTime.low.value or _effectiveTime.high.value -%}
-    "{{ _timeType }}Period": { {% include 'DataType/Period', Period: _effectiveTime %} },
+    "{{ _timeType }}Period": { {% include 'DataType/Period' with _effectiveTime as Period %} },
 {%- elsif _effectiveTime.value -%}
     "{{ _timeType }}DateTime":"{{ _effectiveTime.value | format_as_date_time }}",
 {%- elsif _effectiveTime.center.value -%}

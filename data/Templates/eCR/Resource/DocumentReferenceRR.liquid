@@ -22,7 +22,8 @@
         },
         "category": [
             {
-                {% include "DataType/CodeableConcept", CodeableConcept: documentReference.code %}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                {% include "DataType/CodeableConcept" with minCardinality as minCardinality, CodeableConcept: documentReference.code %}
             },
         ],
         "content":
@@ -39,7 +40,8 @@
             {
                 "url": "http://hl7.org/fhir/us/ecr/StructureDefinition/rr-priority-extension",
                 "valueCodeableConcept": {
-                    {% include "DataType/CodeableConcept", CodeableConcept: documentReference.priorityCode %}
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    {% include "DataType/CodeableConcept" with minCardinality as minCardinality, CodeableConcept: documentReference.priorityCode %}
                 }
             }
         ]

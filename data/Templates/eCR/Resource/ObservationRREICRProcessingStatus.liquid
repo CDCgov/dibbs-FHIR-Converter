@@ -13,9 +13,9 @@
 
         "identifier":
         [
-            {% assign ids = ob.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservationRREICRProcessingStatus_ids = ob.id | to_array -%}
+            {% for id in resourceObservationRREICRProcessingStatus_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status":"final",
@@ -23,19 +23,19 @@
         {
             "coding":
             [
-                { {% include 'DataType/Coding', Coding: ob.code -%} },
+                { {% include 'DataType/Coding' with ob.code as Coding -%} },
             ]
         },
-        {% assign obEntryRelats = ob.entryRelationship | to_array -%}
-        {% for obEntryRelat in obEntryRelats -%}
+        {% assign resourceObservationRREICRProcessingStatus_obEntryRelats = ob.entryRelationship | to_array -%}
+        {% for obEntryRelat in resourceObservationRREICRProcessingStatus_obEntryRelats -%}
             {% if obEntryRelat.observation and obEntryRelat.observation.templateId.root == "2.16.840.1.113883.10.20.15.2.3.21" -%}
                 {% comment %} Reference: eICR Processing Status Reason Observation {% endcomment %}
-                {% assign obsId = obEntryRelat.observation | to_json_string | generate_uuid -%}
-                {% assign fullObsId = obsId | prepend: 'Observation/' -%}
+                {% assign resourceObservationRREICRProcessingStatus_obsId = obEntryRelat.observation | to_json_string | generate_uuid -%}
+                {% assign resourceObservationRREICRProcessingStatus_fullObsId = resourceObservationRREICRProcessingStatus_obsId | prepend: 'Observation/' -%}
                 "hasMember":
                     [
                         {
-                            "reference": "{{ fullObsId }}"
+                            "reference": "{{ resourceObservationRREICRProcessingStatus_fullObsId }}"
                         },
                     ],
             {% endif -%}

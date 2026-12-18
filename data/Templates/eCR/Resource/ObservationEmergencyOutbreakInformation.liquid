@@ -12,14 +12,15 @@
         },
         "identifier":
         [
-            {% assign ids = observationEntry.id | to_array -%}
-            {% for i in ids -%}
-                {% include 'DataType/Identifier', Identifier: i -%}
+            {% assign resourceObservationEmergencyOutbreakInformation_ids = observationEntry.id | to_array -%}
+            {% for i in resourceObservationEmergencyOutbreakInformation_ids -%}
+                {% include 'DataType/Identifier' with i as Identifier -%}
             {% endfor -%}
         ],
         "status": "{{ observationEntry.statusCode.code | get_property: 'ValueSet/ObservationStatus' }}",
-        "code": { {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.code -%} },
+        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+        "code": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: observationEntry.code -%} },
         {% include 'Utils/ValueHelper', value: observationEntry.value, origText: observationEntry.text._innerText -%}
-        {% include 'Utils/EffectiveTime', effectiveTime: observationEntry.effectiveTime -%}
+        {% include 'Utils/EffectiveTime' with observationEntry.effectiveTime as effectiveTime -%}
     },
 },

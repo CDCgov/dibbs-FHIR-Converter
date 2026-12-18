@@ -13,8 +13,8 @@
                     {
                         "system":"http://terminology.hl7.org/CodeSystem/v3-NullFlavor",
                         "code":"{{e.nullFlavor}}",
-                        {% assign normalizedCode = e.nullFlavor | upcase -%}
-                        {% if normalizedCode == 'ASKU' -%}
+                        {% assign extensionEthnicity_normalizedCode = e.nullFlavor | upcase -%}
+                        {% if extensionEthnicity_normalizedCode == 'ASKU' -%}
                             "display":"Asked but no answer",
                         {% else -%}
                             "display":"Unknown",
@@ -23,7 +23,7 @@
                 {% else -%}
                     {% if e.code == '2135-2' -%}
                         "url" : "ombCategory",
-                        "valueCoding" : { {% include 'DataType/Coding', Coding: e -%} },
+                        "valueCoding" : { {% include 'DataType/Coding' with e as Coding -%} },
                      {%- elsif e.code == '2186-5' -%}
                         {% comment %} Hardcoding for 'non Hispanic' because the profile we use on patient is expecting an older version of the valueset. {% endcomment %}
                         "url" : "ombCategory",
@@ -34,7 +34,7 @@
                         },
                     {% else -%}
                         "url" : "detailed",
-                        "valueCoding" : { {% include 'DataType/Coding', Coding: e -%} },
+                        "valueCoding" : { {% include 'DataType/Coding' with e as Coding -%} },
                     {% endif -%}
                 {% endif -%}
             },
@@ -44,8 +44,8 @@
             {% if Ethnicity.sdtc_ethnicGroupCode -%}
                 "valueString":"Mixed",
             {% elsif Ethnicity.ethnicGroupCode.nullFlavor -%}
-                {% assign normalizedCode = Ethnicity.ethnicGroupCode.nullFlavor | upcase -%}
-                {% if normalizedCode == 'ASKU' -%}
+                {% assign extensionEthnicity_normalizedCode = Ethnicity.ethnicGroupCode.nullFlavor | upcase -%}
+                {% if extensionEthnicity_normalizedCode == 'ASKU' -%}
                     "valueString":"Asked but no answer",
                 {% else -%}
                     "valueString":"Unknown",

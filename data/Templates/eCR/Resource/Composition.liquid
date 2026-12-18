@@ -13,8 +13,9 @@
             "use":"official",
             "type":
             {
-                {% assign codes = composition.code | to_array -%}
-                {% include 'DataType/CodeableConcept', CodeableConcept: codes.first -%}
+                {% assign resourceComposition_codes = composition.code | to_array -%}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: resourceComposition_codes.first -%}
             },
             "value":"{{ composition.setId.extension }}",
             "assigner":
@@ -39,8 +40,9 @@
         "status":"final",
         "type":
         {
-            {% assign codes = composition.code | to_array -%}
-            {% include 'DataType/CodeableConcept', CodeableConcept: codes.first -%}
+            {% assign resourceComposition_codes = composition.code | to_array -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: resourceComposition_codes.first -%}
         },
         "date":"{{ composition.effectiveTime.value | format_as_date_time }}",
         "title":"{{ composition.title._ }}",
@@ -57,22 +59,22 @@
         ],
         "section":
         [
-            {% assign templatesInComp = "" %}
-            {% assign components = composition.component.structuredBody.component | to_array -%}
-            {% for component in components -%}
+            {% assign resourceComposition_templatesInComp = "" %}
+            {% assign resourceComposition_components = composition.component.structuredBody.component | to_array -%}
+            {% for component in resourceComposition_components -%}
             {
                 {% comment %} Section will be created if 1) section exists, AND 2) either null Flavor DNE OR section has entries {% endcomment %}
                 {% if component.section -%}
                     {% if component.section.nullFlavor == nil or component.section.entry -%}
-                        {% assign templateIds = component.section.templateId | to_array %}
-                        {% for templateId in templateIds -%}
-                            {% assign templatesInComp = templatesInComp | append: templateId.root | append: "|" %}
+                        {% assign resourceComposition_templateIds = component.section.templateId | to_array %}
+                        {% for templateId in resourceComposition_templateIds -%}
+                            {% assign resourceComposition_templatesInComp = resourceComposition_templatesInComp | append: templateId.root | append: "|" %}
                         {% endfor %}
                         {% if component.section.id.root -%}
                             "id": "{{ component.section.id.root }}",
                         {% else -%}
-                            {% assign sectionId = component | to_json_string | generate_uuid -%}
-                            "id": "{{ sectionId }}",
+                            {% assign resourceComposition_sectionId = component | to_json_string | generate_uuid -%}
+                            "id": "{{ resourceComposition_sectionId }}",
                         {% endif -%}
                         {% if component.section.title._ -%}
                             "title":"{{ component.section.title._ }}",
@@ -92,48 +94,49 @@
                         },
                         "code":
                         {
-                            {% include 'DataType/CodeableConcept', CodeableConcept: component.section.code -%}
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: component.section.code -%}
                         },
                         "mode":"snapshot",
                         "entry":
                         [
                             {% if component.section.templateId.root == "2.16.840.1.113883.10.20.22.2.38" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.38" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.44" %}
-                                {% assign entries = component.section.entry | to_array -%}
-                                {% for entry in entries -%}
+                                {% assign resourceComposition_entries = component.section.entry | to_array -%}
+                                {% for entry in resourceComposition_entries -%}
                                     {% assign medicationAdministrationId = entry.substanceAdministration | to_json_string | generate_uuid -%}
-                                    {% assign fullMedicationAdministrationId = medicationAdministrationId | prepend: 'MedicationAdministration/' -%}
+                                    {% assign resourceComposition_fullMedicationAdministrationId = medicationAdministrationId | prepend: 'MedicationAdministration/' -%}
                                     {
-                                        "reference": "{{ fullMedicationAdministrationId }}",
+                                        "reference": "{{ resourceComposition_fullMedicationAdministrationId }}",
                                     },
                                 {% endfor %}
                             {% endif %}
                             {% if component.section.templateId.root == "2.16.840.1.113883.10.20.22.2.44" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.44" %}
-                                {% assign entries = component.section.entry | to_array -%}
-                                {% for entry in entries -%}
+                                {% assign resourceComposition_entries = component.section.entry | to_array -%}
+                                {% for entry in resourceComposition_entries -%}
                                     {% assign medicationAdministrationId = entry.act.entryRelationship.substanceAdministration | to_json_string | generate_uuid -%}
-                                    {% assign fullMedicationAdministrationId = medicationAdministrationId | prepend: 'MedicationAdministration/' -%}
+                                    {% assign resourceComposition_fullMedicationAdministrationId = medicationAdministrationId | prepend: 'MedicationAdministration/' -%}
                                     {
-                                        "reference": "{{ fullMedicationAdministrationId }}",
+                                        "reference": "{{ resourceComposition_fullMedicationAdministrationId }}",
                                     },
                                 {% endfor %}
                             {% endif %}
                             {% if component.section.templateId.root == "2.16.840.1.113883.10.20.22.2.1" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.1" or component.section.templateId.root == "2.16.840.1.113883.10.20.22.2.1.1" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.1.1" %}
-                                {% assign entries = component.section.entry | to_array -%}
-                                {% for entry in entries -%}
-                                    {% assign medicationStatementId = entry.substanceAdministration | to_json_string | generate_uuid -%}
-                                    {% assign fullMedicationStatementId = medicationStatementId | prepend: 'MedicationStatement/' -%}
+                                {% assign resourceComposition_entries = component.section.entry | to_array -%}
+                                {% for entry in resourceComposition_entries -%}
+                                    {% assign resourceComposition_medicationStatementId = entry.substanceAdministration | to_json_string | generate_uuid -%}
+                                    {% assign fullMedicationStatementId = resourceComposition_medicationStatementId | prepend: 'MedicationStatement/' -%}
                                     {
                                         "reference": "{{ fullMedicationStatementId }}",
                                     },
                                 {% endfor %}
                             {% endif %}
                             {% if component.section.templateId.root == "2.16.840.1.113883.10.20.22.2.2.1" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.2.1" or component.section.templateId.root == "2.16.840.1.113883.10.20.22.2.2" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.2" %}
-                                {% assign entries = component.section.entry | to_array -%}
-                                {% for entry in entries -%}
+                                {% assign resourceComposition_entries = component.section.entry | to_array -%}
+                                {% for entry in resourceComposition_entries -%}
                                     {%- if entry.substanceAdministration -%}
-                                        {% evaluate immunizationId using 'Utils/GenerateId' obj: entry.substanceAdministration -%}
+                                        {% evaluate resourceComposition_immunizationId using 'Utils/GenerateId' obj: entry.substanceAdministration -%}
                                     {
-                                        "reference": "Immunization/{{immunizationId}}"
+                                        "reference": "Immunization/{{resourceComposition_immunizationId}}"
                                     },
                                     {%-  elsif entry.observation -%}
                                     {
@@ -143,34 +146,34 @@
                                 {% endfor -%}
                             {% endif %}
                             {% if component.section.templateId.root == "2.16.840.1.113883.10.20.22.2.10" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.10" %}
-                                {% assign carePlanId = component.section | to_json_string | generate_uuid -%}
-                                {% assign fullCarePlanId = carePlanId | prepend: 'CarePlan/' -%}
+                                {% assign resourceComposition_carePlanId = component.section | to_json_string | generate_uuid -%}
+                                {% assign fullCarePlanId = resourceComposition_carePlanId | prepend: 'CarePlan/' -%}
                                 {
                                     "reference": "{{ fullCarePlanId }}",
                                 },
                             {% endif %}
                             {% if component.section.templateId.root == "2.16.840.1.113883.10.20.22.2.500" or component.section.templateId[0].root == "2.16.840.1.113883.10.20.22.2.500" %}
-                                {% assign careTeamId = component.section | to_json_string | generate_uuid -%}
-                                {% assign fullCareTeam = careTeamId | prepend: 'CareTeam/' -%}
+                                {% assign resourceComposition_careTeamId = component.section | to_json_string | generate_uuid -%}
+                                {% assign fullCareTeam = resourceComposition_careTeamId | prepend: 'CareTeam/' -%}
                                 {
                                     "reference": "{{ fullCareTeam }}",
                                 },
                             {% endif %}
-                            {% assign entries = component.section.entry | to_array -%}
-                            {% for sectionEntry in entries -%}
+                            {% assign resourceComposition_entries = component.section.entry | to_array -%}
+                            {% for sectionEntry in resourceComposition_entries -%}
                                 {% if sectionEntry.act.entryRelationship -%}
                                     {% assign ers = sectionEntry.act.entryRelationship | to_array -%}
                                     {% for er in ers -%}
                                     {% assign obsTemplates = er.observation.templateId | to_array -%}
                                     {% if er.observation and obsTemplates.first.root and obsTemplates.first.root == "2.16.840.1.113883.10.20.22.4.4" -%}
-                                            {% assign conditionId = er.observation | to_json_string | generate_uuid -%}
-                                            {% assign fullConditionId = conditionId | prepend: 'Condition/' -%}
+                                            {% assign resourceComposition_conditionId = er.observation | to_json_string | generate_uuid -%}
+                                            {% assign fullConditionId = resourceComposition_conditionId | prepend: 'Condition/' -%}
                                             {
                                                 {% if er.observation.value.displayName -%}
                                                     "display": "Problem - {{ er.observation.value.displayName }}",
                                                 {% elsif er.observation.value.translation -%}
-                                                    {% assign translations = er.observation.value.translation | to_array -%}
-                                                    "display": "Problem - {{ translations.first.displayName }}",
+                                                    {% assign resourceComposition_translations = er.observation.value.translation | to_array -%}
+                                                    "display": "Problem - {{ resourceComposition_translations.first.displayName }}",
                                                 {% endif -%}
                                                 "reference": "{{ fullConditionId }}",
                                             },
@@ -182,74 +185,74 @@
                                         {% if orgComp.observation -%}
                                             {% if orgComp.observation.code.nullFlavor and orgComp.observation.code.nullFlavor == "UNK" -%}
                                             {% else -%}
-                                                {% assign observationId = orgComp.observation | to_json_string | generate_uuid -%}
-                                                {% assign fullObservationId = observationId | prepend: 'Observation/' -%}
+                                                {% assign resourceComposition_observationId = orgComp.observation | to_json_string | generate_uuid -%}
+                                                {% assign resourceComposition_fullObservationId = resourceComposition_observationId | prepend: 'Observation/' -%}
                                                 {
-                                                    "reference": "{{ fullObservationId }}",
+                                                    "reference": "{{ resourceComposition_fullObservationId }}",
                                                     {% if orgComp.observation.code.originalText._ -%}
                                                         "display": "{{ orgComp.observation.code.originalText._ | clean_string_from_tabs | strip }}",
                                                     {% elsif orgComp.observation.code.translation -%}
-                                                        {% assign translations = orgComp.observation.code.translation | to_array -%}
-                                                        "display": "{{ translations.first.displayName | strip }}",
+                                                        {% assign resourceComposition_translations = orgComp.observation.code.translation | to_array -%}
+                                                        "display": "{{ resourceComposition_translations.first.displayName | strip }}",
                                                     {% endif -%}
                                                 },
                                             {% endif -%}
                                         {% endif -%}
                                     {% endfor -%}
                                 {% elsif sectionEntry.act.templateId.root and sectionEntry.act.templateId.root == "2.16.840.1.113883.10.20.15.2.3.1" %}
-                                    {% assign observationId = sectionEntry.act | to_json_string | generate_uuid -%}
-                                    {% assign fullObservationId = observationId | prepend: 'Observation/' -%}
+                                    {% assign resourceComposition_observationId = sectionEntry.act | to_json_string | generate_uuid -%}
+                                    {% assign resourceComposition_fullObservationId = resourceComposition_observationId | prepend: 'Observation/' -%}
                                     {
-                                        "reference": "{{ fullObservationId }}",
+                                        "reference": "{{ resourceComposition_fullObservationId }}",
                                     },
                                 {% elsif component.section.code.code == "29762-2" -%}
-                                    {% capture shouldRender -%}
+                                    {% capture resourceComposition_shouldRender -%}
                                         {%- include 'Utils/IsSocialHistoryObservation', observation: sectionEntry.observation -%}
                                     {%- endcapture -%}
-                                    {%- if shouldRender contains "true" -%}
-                                        {% assign observationId = sectionEntry.observation | to_json_string | generate_uuid -%}
-                                        {% assign fullObservationId = observationId | prepend: 'Observation/' -%}
+                                    {%- if resourceComposition_shouldRender contains "true" -%}
+                                        {% assign resourceComposition_observationId = sectionEntry.observation | to_json_string | generate_uuid -%}
+                                        {% assign resourceComposition_fullObservationId = resourceComposition_observationId | prepend: 'Observation/' -%}
                                         {
-                                            "reference": "{{ fullObservationId }}",
+                                            "reference": "{{ resourceComposition_fullObservationId }}",
                                         },
                                     {% endif -%}
                                 {% elsif sectionEntry.observation.templateId.root and sectionEntry.observation.templateId.root == "2.16.840.1.113883.10.20.15.2.3.40" %}
-                                        {% assign observationId = sectionEntry.observation | to_json_string | generate_uuid -%}
-                                        {% assign fullObservationId = observationId | prepend: 'Observation/' -%}
+                                        {% assign resourceComposition_observationId = sectionEntry.observation | to_json_string | generate_uuid -%}
+                                        {% assign resourceComposition_fullObservationId = resourceComposition_observationId | prepend: 'Observation/' -%}
                                         {
-                                            "reference": "{{ fullObservationId }}",
+                                            "reference": "{{ resourceComposition_fullObservationId }}",
                                         },
                                 {% elsif component.section.code.code == "47519-4" %}
-                                    {% assign procedure = sectionEntry.procedure %}
+                                    {% assign resourceComposition_procedure = sectionEntry.procedure %}
                                     {% if sectionEntry.act %}
-                                        {% assign procedure = sectionEntry.act %}
+                                        {% assign resourceComposition_procedure = sectionEntry.act %}
                                     {% endif %}
-                                    {% if procedure -%}
-                                        {% assign procedureId = procedure | to_json_string | generate_uuid -%}
-                                        {% assign fullProcedureId = procedureId | prepend: 'Procedure/' -%}
+                                    {% if resourceComposition_procedure -%}
+                                        {% assign resourceComposition_procedureId = resourceComposition_procedure | to_json_string | generate_uuid -%}
+                                        {% assign resourceComposition_fullProcedureId = resourceComposition_procedureId | prepend: 'Procedure/' -%}
                                         {
-                                            "reference": "{{ fullProcedureId }}",
+                                            "reference": "{{ resourceComposition_fullProcedureId }}",
                                         },
                                     {% elsif sectionEntry.observation %}
-                                        {% assign observationId = sectionEntry.observation | to_json_string | generate_uuid -%}
-                                        {% assign fullObservationId = observationId | prepend: 'Observation/' -%}
+                                        {% assign resourceComposition_observationId = sectionEntry.observation | to_json_string | generate_uuid -%}
+                                        {% assign resourceComposition_fullObservationId = resourceComposition_observationId | prepend: 'Observation/' -%}
                                         {
-                                            "reference": "{{ fullObservationId }}",
+                                            "reference": "{{ resourceComposition_fullObservationId }}",
                                         },
                                     {% endif %}
                                 {% elsif sectionEntry.observation != nil and component.section.templateId.root == '2.16.840.1.113883.10.20.22.2.80' %}
                                     {% comment %} Pregnancy observations {% endcomment %}
-                                    {% assign observationId = sectionEntry.observation | to_json_string | generate_uuid -%}
-                                    {% assign fullObservationId = observationId | prepend: 'Observation/' %}
+                                    {% assign resourceComposition_observationId = sectionEntry.observation | to_json_string | generate_uuid -%}
+                                    {% assign resourceComposition_fullObservationId = resourceComposition_observationId | prepend: 'Observation/' %}
                                     {
-                                        "reference": "{{ fullObservationId }}",
+                                        "reference": "{{ resourceComposition_fullObservationId }}",
                                     },
                                     {% comment %} Add birth outcome obs with focus on this pregnancy obs {% endcomment %}
-                                    {% assign rels = sectionEntry.observation.entryRelationship | to_array %}
-                                    {% for rel in rels -%}
+                                    {% assign resourceComposition_rels = sectionEntry.observation.entryRelationship | to_array %}
+                                    {% for rel in resourceComposition_rels -%}
                                         {% if rel.typeCode == "COMP" and rel.observation.templateId.root == '2.16.840.1.113883.10.20.22.4.284' %}
                                             {% assign outcomeId = rel | to_json_string | generate_uuid %}
-                                            {% assign fullOutcomeId = observationId | prepend: 'Observation/' %}
+                                            {% assign fullOutcomeId = resourceComposition_observationId | prepend: 'Observation/' %}
                                             {
                                                 "reference": "{{ fullOutcomeId }}",
                                             },
@@ -257,17 +260,17 @@
                                     {% endfor %}
                                 {% elsif sectionEntry.substanceAdministration != nil and component.section.templateId.root == '2.16.840.1.113883.10.20.22.2.80' %}
                                     {% comment %} Pregnancy substanceAdministrations {% endcomment %}
-                                    {% assign substanceAdministrationId = sectionEntry.substanceAdministration | to_json_string | generate_uuid -%}
-                                    {% assign fullSubstanceAdministrationId = substanceAdministrationId | prepend: 'MedicationAdministration/' %}
+                                    {% assign resourceComposition_substanceAdministrationId = sectionEntry.substanceAdministration | to_json_string | generate_uuid -%}
+                                    {% assign fullSubstanceAdministrationId = resourceComposition_substanceAdministrationId | prepend: 'MedicationAdministration/' %}
                                     {
                                         "reference": "{{ fullSubstanceAdministrationId }}",
                                     },
                                 {% elsif sectionEntry.organizer != nil and component.section.templateId.root == '2.16.840.1.113883.10.20.22.2.80' %}
                                     {% comment %} Pregnancy Summary Organizer {% endcomment %}
-                                    {% assign organizerId = sectionEntry.organizer | to_json_string | generate_uuid -%}
-                                    {% assign fullOrganizerId = organizerId | prepend: 'Observation/' %}
+                                    {% assign resourceComposition_organizerId = sectionEntry.organizer | to_json_string | generate_uuid -%}
+                                    {% assign resourceComposition_fullOrganizerId = resourceComposition_organizerId | prepend: 'Observation/' %}
                                     {
-                                        "reference": "{{ fullOrganizerId }}",
+                                        "reference": "{{ resourceComposition_fullOrganizerId }}",
                                     },
                                 {% endif -%}
                             {% endfor -%}
@@ -276,14 +279,14 @@
                 {% endif -%}
             },
             {% endfor -%}
-            {% assign templatesInComp = templatesInComp | split: "|" | uniq %}
-            {% include 'Utils/AddMissingRequiredSections', templatesInComp: templatesInComp %}
+            {% assign resourceComposition_templatesInComp = resourceComposition_templatesInComp | split: "|" | uniq %}
+            {% include 'Utils/AddMissingRequiredSections', templatesInComp: resourceComposition_templatesInComp %}
 
             {% comment %} Reportability Response Information Section (from RR) {% endcomment %}
             {
                 {% if composition.section.code.code and composition.section.code.code == "88085-6" -%}
-                {% assign sectionId = composition.section | to_json_string | generate_uuid -%}
-                "id": "{{ sectionId }}",
+                {% assign resourceComposition_sectionId = composition.section | to_json_string | generate_uuid -%}
+                "id": "{{ resourceComposition_sectionId }}",
                 "title": "Reportability Response Information Section",
                 "text": {
                     "status": "generated",
@@ -296,8 +299,9 @@
                         "valueCodeableConcept":
                         {
                             "text":"official",
-                            {% assign codes = composition.section.code | to_array -%}
-                            {% include 'DataType/CodeableConcept', CodeableConcept: codes.first -%}
+                            {% assign resourceComposition_codes = composition.section.code | to_array -%}
+                            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: resourceComposition_codes.first -%}
                         },
                     },
                     {
@@ -310,8 +314,8 @@
                                     {
                                         "url":"eICRProcessingStatus",
                                         "valueReference": {
-                                            {% assign processingStatusId = rrentry.act | to_json_string | generate_uuid -%}
-                                            {% assign fullProcessingStatusId = processingStatusId | prepend: 'Observation/' -%}
+                                            {% assign resourceComposition_processingStatusId = rrentry.act | to_json_string | generate_uuid -%}
+                                            {% assign fullProcessingStatusId = resourceComposition_processingStatusId | prepend: 'Observation/' -%}
                                             "reference":"{{ fullProcessingStatusId }}",
                                             "display": "{{ rrentry.act.code.displayName }}"
                                         }
@@ -324,30 +328,30 @@
                 "code": {
                     "coding": [
                         {
-                            {% include 'DataType/Coding', Coding: composition.section.code -%}
+                            {% include 'DataType/Coding' with composition.section.code as Coding -%}
                         }
                     ],
                 },
                 "entry":
                 [
 
-                    {% assign entries = composition.section.entry | to_array -%}
-                    {% for entry in entries -%}
+                    {% assign resourceComposition_entries = composition.section.entry | to_array -%}
+                    {% for entry in resourceComposition_entries -%}
                         {% if entry.organizer.templateId.root and entry.organizer.templateId.root == "2.16.840.1.113883.10.20.15.2.3.34" -%}
-                            {% assign comps = entry.organizer.component | to_array -%}
-                            {% for comp in comps -%}
-                                {% assign obs = comp.observation | to_array -%}
-                                {% for ob in obs -%}
+                            {% assign resourceComposition_comps = entry.organizer.component | to_array -%}
+                            {% for comp in resourceComposition_comps -%}
+                                {% assign resourceComposition_obs = comp.observation | to_array -%}
+                                {% for ob in resourceComposition_obs -%}
                                     {% if ob.code.codeSystem == "2.16.840.1.113883.6.96" and ob.code.code == "64572001" and ob.value.code and ob.value.code != "NA" -%}
                                         {% if ob.id and ob.id.root -%}
-                                            {% assign observationId = ob.id.root -%}
+                                            {% assign resourceComposition_observationId = ob.id.root -%}
                                         {% else -%}
-                                            {% assign observationId = ob.value | to_json_string | generate_uuid -%}
+                                            {% assign resourceComposition_observationId = ob.value | to_json_string | generate_uuid -%}
                                         {% endif -%}
-                                        {% assign fullObservationId = observationId | prepend: 'Observation/' -%}
+                                        {% assign resourceComposition_fullObservationId = resourceComposition_observationId | prepend: 'Observation/' -%}
                                         {
                                             "display": "Relevant Reportable Condition Observation - {{ ob.value.displayName }}",
-                                            "reference": "{{ fullObservationId }}",
+                                            "reference": "{{ resourceComposition_fullObservationId }}",
                                         },
                                     {% endif -%}
                                 {% endfor -%}

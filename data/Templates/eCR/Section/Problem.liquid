@@ -1,7 +1,7 @@
-{% assign firstSections = msg | get_first_ccda_sections_by_template_id: '2.16.840.1.113883.10.20.22.2.5.1' -%}
-{% assign entries = firstSections.2_16_840_1_113883_10_20_22_2_5_1.entry | to_array %}
-{% assign text = firstSections.2_16_840_1_113883_10_20_22_2_5_1.text %}
+{% assign sectionProblem_firstSections = msg | get_first_ccda_sections_by_template_id: '2.16.840.1.113883.10.20.22.2.5.1' -%}
+{% assign sectionProblem_entries = sectionProblem_firstSections.2_16_840_1_113883_10_20_22_2_5_1.entry | to_array %}
+{% assign sectionProblem_text = sectionProblem_firstSections.2_16_840_1_113883_10_20_22_2_5_1.text %}
 
-{% for entry in entries %}
-  {% include 'Entry/Problem/entry', entry: entry, text: text %}
+{% for entry in sectionProblem_entries %}
+  {% include 'Entry/Problem/entry' with entry as entry, text: sectionProblem_text %}
 {% endfor %}

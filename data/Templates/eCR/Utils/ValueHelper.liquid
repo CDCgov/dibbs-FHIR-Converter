@@ -1,10 +1,11 @@
 {% if value.code and singleValued %}
     "valueCoding": { 
-        {% include 'DataType/Coding', Coding: value %} 
+        {% include 'DataType/Coding' with value as Coding %}
     },
 {% elsif value.code %}
     "valueCodeableConcept": {
-        {% include 'DataType/CodeableConcept', CodeableConcept: value -%}
+        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+        {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: value -%}
     },
 {% elsif value["xsi:type"] == "BL" -%}
     "valueBoolean": {{ value.value }},
@@ -30,16 +31,16 @@
                 {
                     "url": "http://hl7.org/fhir/StructureDefinition/extension-quantity-translation",
                     "valueQuantity": {
-                        {%- assign display = nil -%}
+                        {%- assign utilsValueHelper_display = nil -%}
                         {%- if codeSystemName contains "loinc" -%}
-                          {%- assign display = value.translation.code | get_loinc_name -%}
+                          {%- assign utilsValueHelper_display = value.translation.code | get_loinc_name -%}
                         {%- elsif codeSystemName contains "snomed" -%}
-                          {%- assign display = value.translation.code | get_snomed_name -%}
+                          {%- assign utilsValueHelper_display = value.translation.code | get_snomed_name -%}
                         {%- endif -%}
-                        {%- if value.translation.displayName and display == nil -%}
-                          {%- assign display = value.translation.displayName | clean_string_from_tabs | strip -%}
+                        {%- if value.translation.displayName and utilsValueHelper_display == nil -%}
+                          {%- assign utilsValueHelper_display = value.translation.displayName | clean_string_from_tabs | strip -%}
                         {%- endif -%}
-                        "unit": "{{display}}",
+                        "unit": "{{utilsValueHelper_display}}",
                         {%- capture translationSystem -%}
                             {%- include 'ValueSet/SystemReference', code: value.translation.codeSystem -%}
                         {%- endcapture -%}
@@ -56,13 +57,13 @@
 {% elsif value.originalText._ %}
     "valueString": "{{ value.originalText._ | clean_string_from_tabs }}",
 {% else %}
-    {% assign ref = value.originalText.reference %}
+    {% assign utilsValueHelper_ref = value.originalText.reference %}
     {% if value.reference %}
-        {% assign ref = value.reference %}
+        {% assign utilsValueHelper_ref = value.reference %}
     {% endif %}
-    {% if ref._ %}
-        "valueString": "{{ ref._ | clean_string_from_tabs }}",
+    {% if utilsValueHelper_ref._ %}
+        "valueString": "{{ utilsValueHelper_ref._ | clean_string_from_tabs }}",
     {% else %}
-        "valueString": "{%- include 'Utils/TextRefHelper', ref: ref, origText: origText -%}",
+        "valueString": "{%- include 'Utils/TextRefHelper', ref: utilsValueHelper_ref, origText: origText -%}",
     {% endif %}
 {% endif -%}

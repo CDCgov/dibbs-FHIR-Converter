@@ -12,9 +12,9 @@
         },
         "identifier":
         [
-            {% assign ids = participant.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceOrganizationRRRoutingEntity_ids = participant.id | to_array -%}
+            {% for id in resourceOrganizationRRRoutingEntity_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "active": true,
@@ -34,16 +34,16 @@
         "name":"{{ organization.playingEntity.name._ | clean_string_from_tabs }}",
         "address":
         [
-            {% assign addrs = organization.addr | to_array -%}
-            {% for addr in addrs -%}
-            { {% include 'DataType/Address', Address: addr -%} },
+            {% assign resourceOrganizationRRRoutingEntity_addrs = organization.addr | to_array -%}
+            {% for addr in resourceOrganizationRRRoutingEntity_addrs -%}
+            { {% include 'DataType/Address' with addr as Address -%} },
             {% endfor -%}
         ],
         "telecom":
         [
-            {% assign telecoms = organization.telecom | to_array -%}
-            {% for telecom in telecoms -%}
-            { {% include 'DataType/ContactPoint', ContactPoint: telecom -%} },
+            {% assign resourceOrganizationRRRoutingEntity_telecoms = organization.telecom | to_array -%}
+            {% for telecom in resourceOrganizationRRRoutingEntity_telecoms -%}
+            { {% include 'DataType/ContactPoint' with telecom as ContactPoint -%} },
             {% endfor -%}
         ],
     },

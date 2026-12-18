@@ -1,3 +1,13 @@
+{% comment %}
+Initialize conditional/defaulted values from the current arguments on every call
+to avoid reusing values left by a previous include.
+{% endcomment -%}
+{% assign resourceObservation_high = high -%}
+{% assign resourceObservation_highTranslText = highTranslText -%}
+{% assign resourceObservation_highUnit = highUnit -%}
+{% assign resourceObservation_low = low -%}
+{% assign resourceObservation_lowTranslText = lowTranslText -%}
+{% assign resourceObservation_lowUnit = lowUnit -%}
 {
     "fullUrl":"urn:uuid:{{ ID }}",
     "resource":{
@@ -17,9 +27,9 @@
         },
         "identifier":
         [
-            {% assign ids = observationEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservation_ids = observationEntry.id | to_array -%}
+            {% for id in resourceObservation_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "category":
@@ -45,11 +55,13 @@
             {% comment %} Or from http://hl7.org/fhir/observation-status {% endcomment %}
             "status":"{{ observationEntry.statusCode.code | get_property: 'ValueSet/ObservationResultStatus' }}",
         {% endif %}
-        "code": { {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.code, minCardinality: 1 -%} },
-        {% include 'Utils/EffectiveTime', effectiveTime: observationEntry.effectiveTime %}
+        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+        "code": { {% include 'DataType/CodeableConcept' with 1 as minCardinality, CodeableConcept: observationEntry.code -%} },
+        {% include 'Utils/EffectiveTime' with observationEntry.effectiveTime as effectiveTime %}
         "bodySite":
         {
-            {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.targetSiteCode, minCardinality: 0 -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with 0 as minCardinality, CodeableConcept: observationEntry.targetSiteCode -%}
         },
         {% include 'Utils/ValueHelper', value: observationEntry.value, origText: text._innerText %}
 
@@ -65,68 +77,70 @@
         {% assign range = observationEntry.referenceRange.observationRange %}
 
         {% if range and range.value %}
-            {% assign low = range.value.low %}
-            {% assign high = range.value.high %}
-            {% assign lowUnit = low.unit %}
-            {% assign highUnit = high.unit %}
-            {% assign lowTranslText = low.translation.originalText._ %}
-            {% assign highTranslText = high.translation.originalText._ %}
+            {% assign resourceObservation_low = range.value.low %}
+            {% assign resourceObservation_high = range.value.high %}
+            {% assign resourceObservation_lowUnit = resourceObservation_low.unit %}
+            {% assign resourceObservation_highUnit = resourceObservation_high.unit %}
+            {% assign resourceObservation_lowTranslText = resourceObservation_low.translation.originalText._ %}
+            {% assign resourceObservation_highTranslText = resourceObservation_high.translation.originalText._ %}
         {% endif %}
 
         "referenceRange":
         [
             {
-                {% if low.value and high.value -%}
-                    "text":"{{ low.value }} {{ lowUnit }} - {{ high.value }} {{ highUnit }}",
-                {% elsif low.translation.value and high.translation.value %}
-                    "text":"{{ low.translation.value }} {{ lowTranslText }} - {{ high.translation.value }} {{ highTranslText }}",
+                {% if resourceObservation_low.value and resourceObservation_high.value -%}
+                    "text":"{{ resourceObservation_low.value }} {{ resourceObservation_lowUnit }} - {{ resourceObservation_high.value }} {{ resourceObservation_highUnit }}",
+                {% elsif resourceObservation_low.translation.value and resourceObservation_high.translation.value %}
+                    "text":"{{ resourceObservation_low.translation.value }} {{ resourceObservation_lowTranslText }} - {{ resourceObservation_high.translation.value }} {{ resourceObservation_highTranslText }}",
                 {% else %}
                     "text":"{{ range.text._ }}",
                 {% endif %}
 
-                {% if low.value -%}
+                {% if resourceObservation_low.value -%}
                     "low":
                     {
-                        "value":{{ low.value }},
-                        "unit":"{{ lowUnit }}",
+                        "value":{{ resourceObservation_low.value }},
+                        "unit":"{{ resourceObservation_lowUnit }}",
                     },
-                {% elsif low.translation.value %}
+                {% elsif resourceObservation_low.translation.value %}
                     "low": {
-                        "value":"{{ low.translation.value }}",
-                        "unit":"{{ lowTranslText }}",
+                        "value":"{{ resourceObservation_low.translation.value }}",
+                        "unit":"{{ resourceObservation_lowTranslText }}",
                     },
                 {% endif -%}
 
-                {% if high.value -%}
+                {% if resourceObservation_high.value -%}
                     "high":
                     {
-                        "value":{{ high.value }},
-                        "unit":"{{ highUnit }}",
+                        "value":{{ resourceObservation_high.value }},
+                        "unit":"{{ resourceObservation_highUnit }}",
                     },
-                {% elsif high.translation.value %}
+                {% elsif resourceObservation_high.translation.value %}
                     "high": {
-                        "value":"{{ high.translation.value }}",
-                        "unit":"{{ highTranslText }}",
+                        "value":"{{ resourceObservation_high.translation.value }}",
+                        "unit":"{{ resourceObservation_highTranslText }}",
                     },
                 {% endif -%}
 
-                "type": { {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.referenceRange.observationRange.interpretationCode %} },
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                "type": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: observationEntry.referenceRange.observationRange.interpretationCode %} },
             },
         ],
         "interpretation":
         [
-            { {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.interpretationCode -%} },
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: observationEntry.interpretationCode -%} },
         ],
         {% if observationEntry.entryRelationship %}
-            {% assign entryRelationships = observationEntry.entryRelationship | to_array %}
-            {% for entry in entryRelationships %}
+            {% assign resourceObservation_entryRelationships = observationEntry.entryRelationship | to_array %}
+            {% for entry in resourceObservation_entryRelationships %}
                 {% if entry.act.templateId.root == "2.16.840.1.113883.10.20.22.4.64" -%}
-                    {% assign obsRefVal = entry.act.text.reference.value| replace: '#', '' -%}
-                    {% assign noteString = text._innerText | find_inner_text_by_id: obsRefVal -%}
+                    {% assign resourceObservation_obsRefVal = entry.act.text.reference.value| replace: '#', '' -%}
+                    {% assign resourceObservation_noteString = text._innerText | find_inner_text_by_id: resourceObservation_obsRefVal -%}
                     "note":
                     [
                         {
-                            "text": "{{ noteString | clean_string_from_tabs }}"
+                            "text": "{{ resourceObservation_noteString | clean_string_from_tabs }}"
                         }
                     ],
                 {% endif %}
@@ -139,7 +153,8 @@
                 {% for component in batteryComponents %}
                 {
                     "code": {
-                        {% include 'DataType/CodeableConcept', CodeableConcept: component.observation.code -%}
+                        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                        {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: component.observation.code -%}
                     },
                     {% include 'Utils/ValueHelper', value: component.observation.value %}
                     "extension": [
@@ -167,7 +182,8 @@
                 {% comment %} Lab Observation Result Status Extension {% endcomment %}
                 {
                     "url": "http://terminology.hl7.org/ValueSet/v2-0085",
-                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.entryRelationship.observation.value -%} },
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: observationEntry.entryRelationship.observation.value -%} },
                 },
             {% endif %}
             ],

@@ -12,34 +12,38 @@
         },
         "identifier":
         [
-            {% include 'DataType/Identifier', Identifier: procedureEntry.id -%}
+            {% include 'DataType/Identifier' with procedureEntry.id as Identifier -%}
         ],
         "status":"{{ procedureEntry.statusCode.code | get_property: 'ValueSet/EventStatus' }}",
-        "code": { {% include 'DataType/CodeableConcept', CodeableConcept: procedureEntry.code -%} },
-        {% include 'Utils/EffectiveTime', effectiveTime: procedureEntry.effectiveTime, timeType: "performed" %}
+        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+        "code": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: procedureEntry.code -%} },
+        {% include 'Utils/EffectiveTime' with procedureEntry.effectiveTime as effectiveTime, timeType: "performed" %}
         "bodySite":
         [
-            { {% include 'DataType/CodeableConcept', CodeableConcept: procedureEntry.targetSiteCode -%} },
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: procedureEntry.targetSiteCode -%} },
         ],
-        {% assign rels = procedureEntry.entryRelationship | to_array %}
-        {%- assign reasons = rels | where: "typeCode", "RSON" -%}
-        {%- if reasons.size > 0 -%}
+        {% assign resourceProcedure_rels = procedureEntry.entryRelationship | to_array %}
+        {%- assign resourceProcedure_reasons = resourceProcedure_rels | where: "typeCode", "RSON" -%}
+        {%- if resourceProcedure_reasons.size > 0 -%}
             "reasonCode":
             [
-            {%- for rel in reasons -%}
+            {%- for rel in resourceProcedure_reasons -%}
                 {
-                {% include 'DataType/CodeableConcept', CodeableConcept: rel.observation.value -%}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: rel.observation.value -%}
                  "text": "{%- include 'Utils/TextHelper', text: rel.observation.text -%}",
                 },
             {%- endfor -%}
             ],
         {%- endif -%}
-        {% for rel in rels %}
+        {% for rel in resourceProcedure_rels %}
             {% if rel.typeCode == "COMP" and rel.observation.templateId.root == "2.16.840.1.113883.10.20.22.4.9" %}
                 {% comment %} Reaction observation {% endcomment %}
                 "complication":
                 [
-                { {% include 'DataType/CodeableConcept', CodeableConcept: rel.observation.value -%} },
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: rel.observation.value -%} },
                 ],
             {% endif %}
         {% endfor %}
@@ -49,22 +53,25 @@
             {% if procedureEntry.methodCode %}
                 {
                     "url": "http://hl7.org/fhir/StructureDefinition/procedure-method",
-                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept', CodeableConcept: procedureEntry.methodCode %} }
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: procedureEntry.methodCode %} }
                 },
             {% endif %}
 
             {% if procedureEntry.priorityCode %}
                 {
                     "url": "priorityCode",
-                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept', CodeableConcept: procedureEntry.priorityCode %} }
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: procedureEntry.priorityCode %} }
                 },
             {% endif %}
 
-            {% assign specs = procedureEntry.specimen | to_array %}
-            {% for spec in specs %}
+            {% assign resourceProcedure_specs = procedureEntry.specimen | to_array %}
+            {% for spec in resourceProcedure_specs %}
                 {
                     "url": "specimen",
-                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept', CodeableConcept: spec.specimenRole.specimenPlayingEntity.code -%} }
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: spec.specimenRole.specimenPlayingEntity.code -%} }
                 },
             {% endfor %}
         ]

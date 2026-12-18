@@ -12,9 +12,9 @@
         },
         "identifier":
         [
-            {% assign ids = observationEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceObservationRRCondition_ids = observationEntry.id | to_array -%}
+            {% for id in resourceObservationRRCondition_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "category":
@@ -48,11 +48,12 @@
             },
           ],
         },
-        {% assign effectiveTime = observationEntry.effectiveTime | default: observationEntry.entryRelationship.organizer.effectiveTime %}
-        {% include 'Utils/EffectiveTime', effectiveTime: effectiveTime %}
+        {% assign resourceObservationRRCondition_effectiveTime = observationEntry.effectiveTime | default: observationEntry.entryRelationship.organizer.effectiveTime %}
+        {% include 'Utils/EffectiveTime' with resourceObservationRRCondition_effectiveTime as effectiveTime %}
         "bodySite":
         {
-            {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.targetSiteCode, minCardinality: 0 -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with 0 as minCardinality, CodeableConcept: observationEntry.targetSiteCode -%}
         },
         {% include 'Utils/ValueHelper', value: observationEntry.value, origText: text._innerText -%}
         "referenceRange":
@@ -76,7 +77,8 @@
         ],
         "interpretation":
         [
-            { {% include 'DataType/CodeableConcept', CodeableConcept: observationEntry.interpretationCode -%} },
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: observationEntry.interpretationCode -%} },
         ],
     },
 },

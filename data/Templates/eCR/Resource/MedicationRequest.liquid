@@ -5,30 +5,32 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = medicationRequest.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceMedicationRequest_ids = medicationRequest.id | to_array -%}
+            {% for id in resourceMedicationRequest_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status":"{{ medicationRequest.statusCode.code }}",
         "intent":"{{ intent }}",
 
-        {% assign rels = medicationRequest.entryRelationship | to_array %}
-        {% assign priority = rels | where: 'typeCode', 'REFR' | where: 'observation' | first %}
-        "priority":"{{ priority.observation.value.code | first | get_property: 'ValueSet/ServiceRequestPriority' }}",
+        {% assign resourceMedicationRequest_rels = medicationRequest.entryRelationship | to_array %}
+        {% assign resourceMedicationRequest_priority = resourceMedicationRequest_rels | where: 'typeCode', 'REFR' | where: 'observation' | first %}
+        "priority":"{{ resourceMedicationRequest_priority.observation.value.code | first | get_property: 'ValueSet/ServiceRequestPriority' }}",
 
         "medicationCodeableConcept":
         {
-            {% assign code = medicationRequest.consumable.manufacturedProduct.manufacturedMaterial.code %}
-            {% include 'DataType/CodeableConcept', CodeableConcept: code -%}
+            {% assign resourceMedicationRequest_code = medicationRequest.consumable.manufacturedProduct.manufacturedMaterial.code %}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: resourceMedicationRequest_code -%}
         },
 
         "authoredOn": "{{ medicationRequest.author.time.value | format_as_date_time }}",
 
-        {% assign reasons = rels | where: 'typeCode', 'RSON' %}
+        {% assign resourceMedicationRequest_reasons = resourceMedicationRequest_rels | where: 'typeCode', 'RSON' %}
         "reasonCode": [
-            {% for reason in reasons %}
-                { {% include 'DataType/CodeableConcept', CodeableConcept: reason.observation.value %} },
+            {% for reason in resourceMedicationRequest_reasons %}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: reason.observation.value %} },
             {% endfor %}
         ],
 
@@ -36,9 +38,11 @@
             {
                 "site": {
                     {% comment %} trust but verify {% endcomment %}
-                    {% include 'DataType/CodeableConcept', CodeableConcept: medicationRequest.approachSiteCode %}
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: medicationRequest.approachSiteCode %}
                 },
-                "route": { {% include 'DataType/CodeableConcept', CodeableConcept: medicationRequest.routeCode -%} },
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                "route": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: medicationRequest.routeCode -%} },
                 {% if medicationRequest.doseQuantity.value %}
                     "doseAndRate": {
                         "doseQuantity": {

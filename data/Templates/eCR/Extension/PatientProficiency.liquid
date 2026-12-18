@@ -1,19 +1,25 @@
+{% comment %}
+Initialize conditional/defaulted values from the current arguments on every call
+to avoid reusing values left by a previous include.
+{% endcomment -%}
+{% assign extensionPatientProficiency_hasModeCodeDisplay = hasModeCodeDisplay -%}
+{% assign extensionPatientProficiency_hasProficiencyLevelCodeDisplay = hasProficiencyLevelCodeDisplay -%}
 {% if modeCode != nil or proficiencyLevelCode != nil %}
 {% assign modeCodeDisplay = modeCode.code | downcase | get_property: 'ValueSet/LanguageAbilityMode', 'display' -%}
 {% assign proficiencyLevelCodeDisplay = proficiencyLevelCode.code | downcase | get_property: 'ValueSet/LanguageAbilityProficiency', 'display' -%}
 
 {% if modeCodeDisplay != blank and modeCodeDisplay != nil %}
-    {% assign hasModeCodeDisplay = true %}
+    {% assign extensionPatientProficiency_hasModeCodeDisplay = true %}
 {% endif -%}
 {% if proficiencyLevelCodeDisplay != blank and proficiencyLevelCodeDisplay != nil %}
-    {% assign hasProficiencyLevelCodeDisplay = true %}
+    {% assign extensionPatientProficiency_hasProficiencyLevelCodeDisplay = true %}
 {% endif -%}
 
-{% if hasModeCodeDisplay or hasProficiencyLevelCodeDisplay %}
+{% if extensionPatientProficiency_hasModeCodeDisplay or extensionPatientProficiency_hasProficiencyLevelCodeDisplay %}
 "url": "http://hl7.org/fhir/StructureDefinition/patient-proficiency",
 "extension": 
 [
-    {% if hasModeCodeDisplay %}
+    {% if extensionPatientProficiency_hasModeCodeDisplay %}
     {
         "url": "type",
         "valueCoding": 
@@ -24,7 +30,7 @@
         },
     },
     {% endif -%}
-    {% if hasProficiencyLevelCodeDisplay %}
+    {% if extensionPatientProficiency_hasProficiencyLevelCodeDisplay %}
     {
         "url": "level",
         "valueCoding": 

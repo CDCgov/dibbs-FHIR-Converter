@@ -5,21 +5,23 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = conditionEntry.id | to_array -%}
-            {% for id in ids -%}
-            {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceCondition_ids = conditionEntry.id | to_array -%}
+            {% for id in resourceCondition_ids -%}
+            {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "clinicalStatus":
         {
             {% if conditionEntry.entryRelationship %}
-                {% assign entryRelationships = conditionEntry.entryRelationship | to_array -%}
-                {% for entryRelationship in entryRelationships -%}
-                    {% assign templateIdString = entryRelationship.observation.templateId | to_json_string -%}
-                    {% if  templateIdString  contains '"2.16.840.1.113883.10.20.22.4.5"' -%}
-                        {% include 'DataType/CodeableConcept', CodeableConcept: entryRelationship.observation.value -%}
-                    {% elsif templateIdString  contains '"2.16.840.1.113883.10.20.22.4.6"' -%}
-                        {% include 'DataType/CodeableConcept', CodeableConcept: entryRelationship.observation.value -%}
+                {% assign resourceCondition_entryRelationships = conditionEntry.entryRelationship | to_array -%}
+                {% for entryRelationship in resourceCondition_entryRelationships -%}
+                    {% assign resourceCondition_templateIdString = entryRelationship.observation.templateId | to_json_string -%}
+                    {% if  resourceCondition_templateIdString  contains '"2.16.840.1.113883.10.20.22.4.5"' -%}
+                        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                        {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: entryRelationship.observation.value -%}
+                    {% elsif resourceCondition_templateIdString  contains '"2.16.840.1.113883.10.20.22.4.6"' -%}
+                        {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                        {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: entryRelationship.observation.value -%}
                     {% endif %}
                 {% endfor -%}
             {% comment %} Fallback #1: Use Problem Concern Act status if Problem Status observation DNE {% endcomment %}
@@ -50,8 +52,8 @@
         },
         "category": [
         {
-            {% assign templateIds = conditionEntry.templateId | to_array -%}
-            {% if  templateIds.first.root == "2.16.840.1.113883.10.20.22.4.4" -%}
+            {% assign resourceCondition_templateIds = conditionEntry.templateId | to_array -%}
+            {% if  resourceCondition_templateIds.first.root == "2.16.840.1.113883.10.20.22.4.4" -%}
                 "coding": [
                     {
                         "code":"problem-item-list",
@@ -74,7 +76,8 @@
                 "text": "{%- include 'Utils/TextHelper', text: conditionEntry.value.originalText -%}" 
             },
         {% else %}
-            "code": { {% include 'DataType/CodeableConcept', CodeableConcept: conditionEntry.value -%} },
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            "code": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: conditionEntry.value -%} },
         {% endif %}
         {% if conditionEntry.effectiveTime.low.value -%}
             "onsetDateTime":"{{ conditionEntry.effectiveTime.low.value | format_as_date_time }}",
@@ -83,11 +86,12 @@
         {% endif -%}
         "onsetAge":
         {
-            {% assign entryRelationships = conditionEntry.entryRelationship | to_array -%}
-            {% for entryRelationship in entryRelationships -%}
-                {% assign templateIdString = entryRelationship.observation.templateId | to_json_string -%}
-                {% if templateIdString contains '"2.16.840.1.113883.10.20.22.4.31"' -%}
-                    {% include 'DataType/CodeableConcept', CodeableConcept: entryRelationship.observation.value.value -%}
+            {% assign resourceCondition_entryRelationships = conditionEntry.entryRelationship | to_array -%}
+            {% for entryRelationship in resourceCondition_entryRelationships -%}
+                {% assign resourceCondition_templateIdString = entryRelationship.observation.templateId | to_json_string -%}
+                {% if resourceCondition_templateIdString contains '"2.16.840.1.113883.10.20.22.4.31"' -%}
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: entryRelationship.observation.value.value -%}
                 {% endif -%}
             {% endfor -%}
         },
@@ -97,8 +101,8 @@
                 "text": "{%- include 'Utils/TextHelper', text: conditionEntry.text -%}" 
             },
             {% for relatedEntry in relatedEntries -%}
-                {% assign templateIdString = relatedEntry.act.templateId.root | to_json_string -%}
-                {% if templateIdString contains '"2.16.840.1.113883.10.20.22.4.64"' or templateIdString contains "2.16.840.1.113883.10.20.22.4.202" and relatedEntry.act.text.reference.value -%}
+                {% assign resourceCondition_templateIdString = relatedEntry.act.templateId.root | to_json_string -%}
+                {% if resourceCondition_templateIdString contains '"2.16.840.1.113883.10.20.22.4.64"' or resourceCondition_templateIdString contains "2.16.840.1.113883.10.20.22.4.202" and relatedEntry.act.text.reference.value -%}
                     {% assign commentRefVal = relatedEntry.act.text.reference.value | replace: '#', '' -%}
                     {% assign commentText = text._innerText | find_inner_text_by_id: commentRefVal -%}
                     {

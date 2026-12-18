@@ -5,9 +5,9 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = diagnosticReport.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceDiagnosticReport_ids = diagnosticReport.id | to_array -%}
+            {% for id in resourceDiagnosticReport_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         {% assign obsLabResultStatus = nil %}
@@ -28,16 +28,18 @@
         {% endif %}
         "code":
         {
-            {% include 'DataType/CodeableConcept', CodeableConcept: diagnosticReport.code -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: diagnosticReport.code -%}
         },
-        {% include 'Utils/EffectiveTime', effectiveTime: diagnosticReport.effectiveTime %}
+        {% include 'Utils/EffectiveTime' with diagnosticReport.effectiveTime as effectiveTime %}
         "extension":
             [
             {% if obsLabResultStatus %}
                 {% comment %} Laboratory Result Status Extension {% endcomment %}
                 {
                     "url": "http://terminology.hl7.org/CodeSystem/v2-0123",
-                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept', CodeableConcept: obsLabResultStatus.observation.value -%} },
+                    {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                    "valueCodeableConcept": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: obsLabResultStatus.observation.value -%} },
                 }
             {% endif %}
             ],

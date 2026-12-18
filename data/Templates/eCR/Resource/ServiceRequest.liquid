@@ -5,22 +5,23 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = serviceEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceServiceRequest_ids = serviceEntry.id | to_array -%}
+            {% for id in resourceServiceRequest_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status":"{{ serviceEntry.statusCode.code | get_property: 'ValueSet/RequestStatus' }}",
         "intent": "plan",
         "code":
         {
-            {% include 'DataType/CodeableConcept', CodeableConcept: serviceEntry.code -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: serviceEntry.code -%}
         },
 
-        {% assign rels = serviceEntry.entryRelationship | to_array %}
+        {% assign resourceServiceRequest_rels = serviceEntry.entryRelationship | to_array %}
 
         {% comment %} prioritize provider's priority preference {% endcomment %}
-        {% assign priorities = rels | where: 'typeCode', 'REFR' %}
+        {% assign priorities = resourceServiceRequest_rels | where: 'typeCode', 'REFR' %}
         {% assign priorityCode = serviceEntry.priorityCode.code %}
         {% for priority in priorities %}
             {% if priority.observation.templateId.root == '2.16.840.1.113883.10.20.22.4.143' %}
@@ -29,21 +30,23 @@
         {% endfor %}
         "priority":"{{ priorityCode | get_property: 'ValueSet/ServiceRequestPriority' }}",
 
-        {% include 'Utils/EffectiveTime', effectiveTime: serviceEntry.effectiveTime, timeType: "occurrence" %}
+        {% include 'Utils/EffectiveTime' with serviceEntry.effectiveTime as effectiveTime, timeType: "occurrence" %}
 
         "authoredOn": "{{ serviceEntry.author.time.value | format_as_date_time }}",
 
-        {% assign reasons = rels | where: 'typeCode', 'RSON' %}
+        {% assign resourceServiceRequest_reasons = resourceServiceRequest_rels | where: 'typeCode', 'RSON' %}
         "reasonCode": [
-            {% for reason in reasons %}
-                { {% include 'DataType/CodeableConcept', CodeableConcept: reason.observation.value %} },
+            {% for reason in resourceServiceRequest_reasons %}
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: reason.observation.value %} },
             {% endfor %}
         ],
 
         "bodySite": [
             {% assign sites = serviceEntry.targetSiteCode | to_array %}
             {% for site in sites %}
-                { {% include 'DataType/CodeableConcept', CodeableConcept: site %} },
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: site %} },
             {% endfor %}
         ],
     },

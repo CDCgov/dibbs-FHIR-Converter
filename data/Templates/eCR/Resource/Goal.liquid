@@ -5,25 +5,28 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = goalEntry.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceGoal_ids = goalEntry.id | to_array -%}
+            {% for id in resourceGoal_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "description":
         {
-            {% include 'DataType/CodeableConcept', CodeableConcept: goalEntry.code -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: goalEntry.code -%}
         },
         "lifecycleStatus":"{{ goalEntry.statusCode.code }}",
         "priority":
         {
             {% assign values = goalEntry.entryRelationship.observation.value | to_array -%}
-            {% include 'DataType/CodeableConcept', CodeableConcept: values.first -%}
+            {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+            {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: values.first -%}
         },
         "target":
         [
             {
-                "measure": { {% include 'DataType/CodeableConcept', CodeableConcept: goalEntry.code -%} },
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                "measure": { {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: goalEntry.code -%} },
                 {% if goalEntry.value.low.value -%}
                     "detailQuantity":
                     {

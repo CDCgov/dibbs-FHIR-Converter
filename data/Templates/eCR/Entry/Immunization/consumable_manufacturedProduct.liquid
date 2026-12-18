@@ -3,48 +3,48 @@
     {% if manProduct.manufacturedMaterial.code.nullFlavor -%}
         {% if manProduct.manufacturedMaterial.code.translation -%}
             {% comment %} The resource includes every translation in vaccineCode; emit it once. {% endcomment %}
-            {% include 'Resource/Immunization', immunization: entrySub, ID: immunizationId -%}
+            {% include 'Resource/Immunization' with entrySub as immunization, ID: immunizationId -%}
             {% if entrySub.informant.assignedEntity.id.root == 'FACILITY' -%}
                 {% if entrySub.informant.assignedEntity.representedOrganization.name._ -%}
                     {% assign organizationId = entrySub.informant.assignedEntity.representedOrganization | to_json_string | generate_uuid -%}
-                    {% include 'Resource/Organization', organization: entrySub.informant.assignedEntity.representedOrganization, ID: organizationId -%}
+                    {% include 'Resource/Organization' with entrySub.informant.assignedEntity.representedOrganization as organization, ID: organizationId -%}
                     {% assign fullOrganizationId = organizationId | prepend: 'Organization/' -%}
                     {% include 'Reference/Immunization/Performer_Actor', ID: immunizationId, REF: fullOrganizationId -%}
                 {% endif -%}
             {% endif -%}
             {% if entrySub.consumable.manufacturedProduct.manufacturerOrganization -%}
                 {% assign manufacturerId = entrySub.consumable.manufacturedProduct.manufacturerOrganization | to_json_string | generate_uuid -%}
-                {% include 'Resource/Organization', organization: entrySub.consumable.manufacturedProduct.manufacturerOrganization, ID: manufacturerId -%}
+                {% include 'Resource/Organization' with entrySub.consumable.manufacturedProduct.manufacturerOrganization as organization, ID: manufacturerId -%}
             {% endif -%}
             {% include 'Reference/Immunization/Patient', ID: immunizationId, REF: fullPatientId -%}
         {% else -%}
-            {% include 'Resource/Immunization', immunization: entrySub, ID: immunizationId -%}
+            {% include 'Resource/Immunization' with entrySub as immunization, ID: immunizationId -%}
             {% if entrySub.informant.assignedEntity.id.root == 'FACILITY' -%}
                 {% if entrySub.informant.assignedEntity.representedOrganization.name._ -%}
                     {% assign organizationId = entrySub.informant.assignedEntity.representedOrganization | to_json_string | generate_uuid -%}
-                    {% include 'Resource/Organization', organization: entrySub.informant.assignedEntity.representedOrganization, ID: organizationId -%}
+                    {% include 'Resource/Organization' with entrySub.informant.assignedEntity.representedOrganization as organization, ID: organizationId -%}
                     {% assign fullOrganizationId = organizationId | prepend: 'Organization/' -%}
                     {% include 'Reference/Immunization/Performer_Actor', ID: immunizationId, REF: fullOrganizationId -%}
                 {% endif -%}
             {% endif -%}
             {% if entrySub.consumable.manufacturedProduct.manufacturerOrganization -%}
                 {% assign manufacturerId = entrySub.consumable.manufacturedProduct.manufacturerOrganization | to_json_string | generate_uuid -%}
-                {% include 'Resource/Organization', organization: entrySub.consumable.manufacturedProduct.manufacturerOrganization, ID: manufacturerId -%}
+                {% include 'Resource/Organization' with entrySub.consumable.manufacturedProduct.manufacturerOrganization as organization, ID: manufacturerId -%}
             {% endif -%}
         {% endif -%}            
     {% else -%}
-        {% include 'Resource/Immunization', immunization: entrySub, ID: immunizationId -%}
+        {% include 'Resource/Immunization' with entrySub as immunization, ID: immunizationId -%}
         {% if entrySub.informant.assignedEntity.id.root == 'FACILITY' -%}
             {% if entrySub.informant.assignedEntity.representedOrganization.name._ -%}
                 {% assign organizationId = entrySub.informant.assignedEntity.representedOrganization | to_json_string | generate_uuid -%}
-                {% include 'Resource/Organization', organization: entrySub.informant.assignedEntity.representedOrganization, ID: organizationId -%}
+                {% include 'Resource/Organization' with entrySub.informant.assignedEntity.representedOrganization as organization, ID: organizationId -%}
                 {% assign fullOrganizationId = organizationId | prepend: 'Organization/' -%}
                 {% include 'Reference/Immunization/Performer_Actor', ID: immunizationId, REF: fullOrganizationId -%}
             {% endif -%}
         {% endif -%}
         {% if entrySub.consumable.manufacturedProduct.manufacturerOrganization -%}
             {% assign manufacturerId = entrySub.consumable.manufacturedProduct.manufacturerOrganization | to_json_string | generate_uuid -%}
-            {% include 'Resource/Organization', organization: entrySub.consumable.manufacturedProduct.manufacturerOrganization, ID: manufacturerId -%}
+            {% include 'Resource/Organization' with entrySub.consumable.manufacturedProduct.manufacturerOrganization as organization, ID: manufacturerId -%}
         {% endif -%}
         {% include 'Reference/Immunization/Patient', ID: immunizationId, REF: fullPatientId -%}
     {% endif -%}

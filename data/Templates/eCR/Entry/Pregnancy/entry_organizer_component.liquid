@@ -1,6 +1,6 @@
 {% if component.observation %}
-    {% assign observationId = component.observation | to_json_string | generate_uuid -%}
-    {% assign fullObservationId = observationId | prepend: 'Observation/' -%}
-    {% include 'Resource/Observation', observationCategory: 'social-history', observationEntry: component.observation, ID: observationId -%}
-    {% include 'Reference/Observation/HasMember', ID: organizerId, REF: fullObservationId -%}
+    {% assign entryPregnancyEntry_organizer_component_observationId = component.observation | to_json_string | generate_uuid -%}
+    {% assign entryPregnancyEntry_organizer_component_fullObservationId = entryPregnancyEntry_organizer_component_observationId | prepend: 'Observation/' -%}
+    {% include 'Resource/Observation', observationCategory: 'social-history', observationEntry: component.observation, ID: entryPregnancyEntry_organizer_component_observationId -%}
+    {% include 'Reference/Observation/HasMember', ID: organizerId, REF: entryPregnancyEntry_organizer_component_fullObservationId -%}
 {% endif %}

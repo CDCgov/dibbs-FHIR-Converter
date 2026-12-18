@@ -5,9 +5,9 @@
         "location":
         [
             {
-                {% assign ids = LOC.id | to_array -%}
-                {% if ids.first and ids.first.root -%}
-                    "id": "{{ids.first.root}}",
+                {% assign referenceEncounterLocation_Location_ids = LOC.id | to_array -%}
+                {% if referenceEncounterLocation_Location_ids.first and referenceEncounterLocation_Location_ids.first.root -%}
+                    "id": "{{referenceEncounterLocation_Location_ids.first.root}}",
                 {% endif -%}
                 "location":
                 {
@@ -18,8 +18,8 @@
                         "display":"{{ LOC.serviceProviderOrganization.name._ }}",
                     {% endif -%}
                 },
-                {% assign codes = LOC.code | to_array -%}
-                {% if codes.first -%}
+                {% assign referenceEncounterLocation_Location_codes = LOC.code | to_array -%}
+                {% if referenceEncounterLocation_Location_codes.first -%}
                 {% endif -%}
             },
         ],

@@ -3,9 +3,9 @@
     "resource":{
         "resourceType": "QuestionnaireResponse",
         "id":"{{ ID }}",
-        {% assign identifier = entry.id | to_array | first -%}
-        {% if identifier -%}
-            "identifier": {% include 'DataType/Identifier', Identifier: identifier -%}
+        {% assign resourceQuestionnaireResponse_identifier = entry.id | to_array | first -%}
+        {% if resourceQuestionnaireResponse_identifier -%}
+            "identifier": {% include 'DataType/Identifier' with resourceQuestionnaireResponse_identifier as Identifier -%}
         {% endif -%}
         "status": "{{ entry.statusCode.code | get_property: 'ValueSet/QuestionnaireAnswerStatus' }}",
         "item": [
@@ -28,10 +28,10 @@
                     {% assign entryValues = entry.value | to_array %}
                     {% for entryValue in entryValues %}
                         {% if entryValue.translation %}
-                            {% assign translations = entryValue.translation | to_array -%}
-                            {% for translation in translations %}
+                            {% assign resourceQuestionnaireResponse_translations = entryValue.translation | to_array -%}
+                            {% for translation in resourceQuestionnaireResponse_translations %}
                                 {
-                                    "valueCoding": { {% include 'DataType/Coding', Coding: translation %} }
+                                    "valueCoding": { {% include 'DataType/Coding' with translation as Coding %} }
                                 },
                             {% endfor %}
                         {% else %}

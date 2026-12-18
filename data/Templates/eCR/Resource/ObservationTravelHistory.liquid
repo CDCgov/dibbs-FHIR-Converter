@@ -5,7 +5,7 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% include 'DataType/Identifier', Identifier: observationEntry.id -%}
+            {% include 'DataType/Identifier' with observationEntry.id as Identifier -%}
         ],
         "meta":
         {
@@ -31,11 +31,11 @@
             {% else -%}
                 "{{ observationEntry.statusCode.code | get_property: 'ValueSet/ObservationStatus' }}",
             {% endif -%}
-        {% include 'Utils/EffectiveTime', effectiveTime: observationEntry.effectiveTime %}
+        {% include 'Utils/EffectiveTime' with observationEntry.effectiveTime as effectiveTime %}
         "component":
         [
-            {% assign locs = observationEntry.participant | to_array | where: "typeCode", "LOC" %}
-            {% for loc in locs %}
+            {% assign resourceObservationTravelHistory_locs = observationEntry.participant | to_array | where: "typeCode", "LOC" %}
+            {% for loc in resourceObservationTravelHistory_locs %}
                 {
                     "code" : {
                         "coding" :
@@ -55,7 +55,7 @@
                             {
                                 "url": "http://hl7.org/fhir/us/ecr/StructureDefinition/us-ph-address-extension",
                                 "valueAddress": {
-                                    {% include 'DataType/Address', Address: loc.participantRole.addr %}
+                                    {% include 'DataType/Address' with loc.participantRole.addr as Address %}
                                 },
                             },
                         ],
@@ -83,8 +83,8 @@
                  },
             {% endif %}
 
-            {% assign rels = observationEntry.entryRelationship | to_array %}
-            {% for rel in rels %}
+            {% assign resourceObservationTravelHistory_rels = observationEntry.entryRelationship | to_array %}
+            {% for rel in resourceObservationTravelHistory_rels %}
                 {% if rel.observation.templateId.root == '2.16.840.1.113883.10.20.15.2.3.51' %}
                     {
                         "code" : {

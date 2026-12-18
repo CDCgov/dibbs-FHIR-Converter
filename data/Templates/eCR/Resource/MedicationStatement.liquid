@@ -5,9 +5,9 @@
         "id":"{{ ID }}",
         "identifier":
         [
-            {% assign ids = medicationStatement.id | to_array -%}
-            {% for id in ids -%}
-                {% include 'DataType/Identifier', Identifier: id -%}
+            {% assign resourceMedicationStatement_ids = medicationStatement.id | to_array -%}
+            {% for id in resourceMedicationStatement_ids -%}
+                {% include 'DataType/Identifier' with id as Identifier -%}
             {% endfor -%}
         ],
         "status":"{{ medicationStatement.statusCode.code | downcase | get_property: 'ValueSet/MedicationStatementStatus' }}",
@@ -20,21 +20,22 @@
             {% if medicationStatementEffectiveTime['xsi:type'] == "PIVL_TS" or medicationStatementEffectiveTime['xsi:type'] == "EIVL_TS" %}
                 {% assign medicationStatementTiming = medicationStatementEffectiveTime %}
             {% else %}
-                {% include 'Utils/EffectiveTime', effectiveTime: medicationStatementEffectiveTime %}
+                {% include 'Utils/EffectiveTime' with medicationStatementEffectiveTime as effectiveTime %}
             {% endif %}
         {% endfor %}
         "dosage":
         [
             {
-                {% assign entries = medicationStatement.entryRelationship | to_array -%}
-                {% assign instruction = entries | where: 'act' | nested_where: "act.templateId.root", "2.16.840.1.113883.10.20.22.4.20" | first %}
+                {% assign resourceMedicationStatement_entries = medicationStatement.entryRelationship | to_array -%}
+                {% assign instruction = resourceMedicationStatement_entries | where: 'act' | nested_where: "act.templateId.root", "2.16.840.1.113883.10.20.22.4.20" | first %}
                 {% if instruction %}
                     "text": "{%- include 'Utils/TextHelper', text: instruction.act.text -%}",
                 {% endif %}
                 {% if medicationStatementTiming %}
-                    "timing":{ {% include 'DataType/Timing', Timing: medicationStatementTiming %} },
+                    "timing":{ {% include 'DataType/Timing' with medicationStatementTiming as Timing %} },
                 {% endif %}
-                "route":{ {% include 'DataType/CodeableConcept', CodeableConcept: medicationStatement.routeCode %} },
+                {% comment %}Bind scalar minCardinality with 'with' so a CodeableConcept array stays one named argument and renders once.{% endcomment -%}
+                "route":{ {% include 'DataType/CodeableConcept' with minCardinality as minCardinality, CodeableConcept: medicationStatement.routeCode %} },
                 "doseAndRate":
                 [
                     {

@@ -90,12 +90,8 @@ app.Use(async (context, next) =>
 
 app.MapGet("/", () => new { status = "OK" })
 .WithName("HealthCheck")
-.AddOpenApiOperationTransformer((operation, _, __) =>
-   {
-       operation.Summary = "Used to confirm that the API is running and responsive.";
-       operation.Description = "Returns \"OK\" if the API is running.";
-       return Task.CompletedTask;
-   });
+.WithSummary("Used to confirm that the API is running and responsive.")
+.WithDescription("Returns \"OK\" if the API is running.");
 
 app.MapPost("/convert-to-fhir", (HttpRequest request, [FromBody] FhirConverterRequest requestBody, ILogger<Program> logger) =>
 {
@@ -158,11 +154,7 @@ app.MapPost("/convert-to-fhir", (HttpRequest request, [FromBody] FhirConverterRe
 })
 .Accepts<dynamic>("application/json")
 .WithName("ConvertToFhir")
-.AddOpenApiOperationTransformer((operation, _, __) =>
-   {
-       operation.Summary = "Converts `input_data` from eICR to FHIR.";
-       operation.Description = "If applicable, merges eICR and RR and returns converted data as JSON.";
-       return Task.CompletedTask;
-   });
+.WithSummary("Converts `input_data` from eICR to FHIR.")
+.WithDescription("If applicable, merges eICR and RR and returns converted data as JSON.");
 
 app.Run();

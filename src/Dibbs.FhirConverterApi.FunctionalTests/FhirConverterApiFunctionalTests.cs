@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Dibbs.FhirConverterApi.Models;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Snapshooter.Xunit;
@@ -28,8 +29,25 @@ public class FhirConverterApiFunctionalTests : IClassFixture<WebApplicationFacto
     [Fact]
     public async Task OpenApi()
     {
-        var response = await _client.GetAsync("/swagger/v1/swagger.json");
+        using var response = await _client.GetAsync("/swagger/v1/swagger.json");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+        var paths = document.RootElement.GetProperty("paths");
+
+        var healthCheck = paths.GetProperty("/").GetProperty("get");
+        Assert.Equal("HealthCheck", healthCheck.GetProperty("operationId").GetString());
+        Assert.Equal("Used to confirm that the API is running and responsive.", healthCheck.GetProperty("summary").GetString());
+        Assert.Equal("Returns \"OK\" if the API is running.", healthCheck.GetProperty("description").GetString());
+
+        var convertToFhir = paths.GetProperty("/convert-to-fhir").GetProperty("post");
+        Assert.Equal("ConvertToFhir", convertToFhir.GetProperty("operationId").GetString());
+        Assert.Equal("Converts `input_data` from eICR to FHIR.", convertToFhir.GetProperty("summary").GetString());
+        Assert.Equal("If applicable, merges eICR and RR and returns converted data as JSON.", convertToFhir.GetProperty("description").GetString());
+
+        using var uiResponse = await _client.GetAsync("/swagger/index.html");
+        Assert.Equal(HttpStatusCode.OK, uiResponse.StatusCode);
+        Assert.Equal("text/html", uiResponse.Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]
